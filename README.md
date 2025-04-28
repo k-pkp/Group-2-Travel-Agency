@@ -8,8 +8,7 @@ This project is a web-based travel agency platform developed as part of the ITCS
 2. Warut Whankaveephart
 3. Chaiwat Kor-u-thaisathain
 4. Kritchanat Kulwanich
-5. Thanakorn Praditkanok
-6. Kittiyakarn Kaewmongkun
+5. Kittiyakarn Kaewmongkun
 
 ## Features
 
