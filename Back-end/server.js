@@ -5,7 +5,7 @@ const cors = require('cors');
 const db = mysql.createPool({
     host: "localhost",
     user: "root",
-    password: "REDACTED",
+    password: "[Replace with your actual MySQL Password]",
     database: "HotelBookingSystem"
 });
 
