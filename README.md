@@ -1,4 +1,4 @@
-# Group 16 TravelAgency (we are group 12 but unfortunately some one create team in our group number so we need to change to group 16 because we dont know which group they are)
+# Travel Agency Web App (ITCS223 Group 16)
 
 This project is a web-based travel agency platform developed as part of the ITCS223_Introduction to Web Development course. It allows users to browse, search, and filter available hotels, while admins can manage services.
 
@@ -8,7 +8,7 @@ This project is a web-based travel agency platform developed as part of the ITCS
 2. Warut Whankaveephart
 3. Chaiwat Kor-u-thaisathain
 4. Kritchanat Kulwanich
-5. Thanakorn Praditkanok 🖕🏿
+5. Thanakorn Praditkanok 
 6. Kittiyakarn Kaewmongkun
 
 ## Features
