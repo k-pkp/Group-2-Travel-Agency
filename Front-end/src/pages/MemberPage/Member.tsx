@@ -1,14 +1,13 @@
-import { Instagram } from "lucide-react";
 import Header from "../Header";
 import Footer from "../Footer";
 
 const members = [
-  { name: "Pakkapol Boonluck", student_id: "", instagram: "" },
-  { name: "Warut Whamkaveephart", student_id: "", instagram: "" },
-  { name: "Chaiwat Kor-u-thaisathian", student_id: "", instagram: "" },
-  { name: "Kritchanat Kulwanich", student_id: "", instagram: "" },
-  { name: "Thanakorn Praditkanok", student_id: "", instagram: "" },
-  { name: "Kittiyakarn Kaewmungkun", student_id: "", instagram: "" },
+  "Pakkapol Boonluck",
+  "Warut Whamkaveephart",
+  "Chaiwat Kor-u-thaisathian",
+  "Kritchanat Kulwanich",
+  "Thanakorn Praditkanok",
+  "Kittiyakarn Kaewmungkun",
 ];
 
 const avatar_colors = ["bg-blue-600", "bg-sky-600", "bg-indigo-600", "bg-teal-600", "bg-amber-600", "bg-rose-600"];
@@ -32,26 +31,17 @@ function Member() {
         </p>
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((member, index) => (
-            <li key={member.student_id} className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
+            <li key={member} className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
               <span
                 className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white ${avatar_colors[index % avatar_colors.length]}`}
                 aria-hidden="true"
               >
-                {initials_of(member.name)}
+                {initials_of(member)}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-foreground">{member.name}</p>
-                <p className="text-sm text-muted-foreground">Student ID {member.student_id}</p>
+                <p className="truncate font-semibold text-foreground">{member}</p>
+                <p className="text-sm text-muted-foreground">Faculty of ICT, Mahidol University</p>
               </div>
-              <a
-                href={`https://www.instagram.com/${member.instagram}/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${member.name} on Instagram`}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-primary"
-              >
-                <Instagram className="h-5 w-5" />
-              </a>
             </li>
           ))}
         </ul>
