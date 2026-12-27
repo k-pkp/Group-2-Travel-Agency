@@ -1,8 +1,7 @@
-import React from "react";
-import Rating from "@/components/ui/Rating";
 import { useNavigate } from "react-router-dom";
+import { MapPin, Star } from "lucide-react";
+import { ratingLabel } from "@/lib/rating";
 
-// Define the types for the props that the HotelDetails component will receive
 interface HotelDetailsProps {
   id: number;
   name: string;
@@ -14,68 +13,52 @@ interface HotelDetailsProps {
   checkOutDate: string;
 }
 
-// Define the HotelDetails component
-const HotelDetails: React.FC<HotelDetailsProps> = ({
-  id,
-  name,
-  address,
-  price,
-  rating,
-  reviews,
-  checkInDate,
-  checkOutDate,
-}) => {
+/** Title block of the details page: name, stars, address, score, price and booking button. */
+function HotelDetails({ id, name, address, price, rating, reviews, checkInDate, checkOutDate }: HotelDetailsProps) {
   const navigate = useNavigate();
 
-  const handleClick = () => {
-    navigate("/Booking?id=" + id+"&checkInDate=" + checkInDate + "&checkOutDate=" + checkOutDate);
-  }
+  /** Opens the booking page for this hotel with the chosen dates. */
+  const handle_book = () => {
+    navigate(`/Booking?id=${id}&checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`);
+  };
 
-  // JSX structure for rendering the hotel details
   return (
-    <div className="flex gap-[40px_100px] justify-between flex-wrap mt-8 max-md:max-w-full">
-      <div className="flex min-w-60 flex-col items-stretch text-foreground max-md:max-w-full">
-        <div className="flex items-center gap-4 flex-wrap max-md:max-w-full">
-          <h1 className="text-2xl font-normal self-stretch my-auto">{name}</h1>
-          <div className="self-stretch flex items-center gap-1 text-xs font-medium my-auto">
-            <img
-              src="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/ef9663e99a777e8ff665c63f6db994eb526fd1f6?placeholderIfAbsent=true"
-              alt="Five stars"
-              className="aspect-[5] object-contain w-20 self-stretch shrink-0 my-auto"
+    <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">{name}</h1>
+        <div className="mt-2 flex items-center gap-1" aria-label={`Rated ${rating} out of 5`}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <Star
+              key={star}
+              className={`h-4 w-4 ${star <= Math.round(rating) ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
+              aria-hidden="true"
             />
-            <div className="self-stretch my-auto">5 Star Hotel</div>
-          </div>
+          ))}
         </div>
-        <div className="flex flex-col items-stretch font-medium mt-4">
-          <div className="flex gap-0.5 text-sm">
-            <img
-              src="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/ba0ec444df9651256f8776f62042ea567918ae2b?placeholderIfAbsent=true"
-              alt="Location pin"
-              className="aspect-[1] object-contain w-[18px] shrink-0"
-            />
-            <div className="opacity-75">{address}</div>
-          </div>
-          <Rating
-            score={rating}
-            text="Very Good"
-            reviews={reviews}
-            className="mt-2"
-          />
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {address}
+        </p>
+        <div className="mt-3 flex items-center gap-2 text-sm">
+          <span className="rounded-md bg-primary px-2 py-1 font-bold text-primary-foreground">{rating.toFixed(1)}</span>
+          <span className="font-semibold text-foreground">{ratingLabel(rating)}</span>
+          <span className="text-muted-foreground">· {reviews} reviews</span>
         </div>
       </div>
-      <div className="flex flex-col w-[150px]">
-        <div className="text-rose-600 text-right text-2xl font-bold">
-          <span className="text-[32px] leading-[39px]">${price}</span>
-          <span className="text-[14px] leading-[17px]">/night</span>
-        </div>
-        <div className="flex max-w-full w-[150px] gap-[15px] text-sm text-foreground font-semibold mt-4">
-          <button className="rounded min-h-12 w-full gap-1 p-4 text-center bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer" onClick={handleClick}>
-            Book now
-          </button>
-        </div>
+      <div className="flex items-center gap-5 sm:flex-col sm:items-end sm:gap-3">
+        <p className="text-3xl font-bold text-foreground">
+          ${Number(price).toFixed(0)}
+          <span className="text-sm font-medium text-muted-foreground"> / night</span>
+        </p>
+        <button
+          onClick={handle_book}
+          className="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-8 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+        >
+          Book now
+        </button>
       </div>
     </div>
   );
-};
+}
 
 export default HotelDetails;

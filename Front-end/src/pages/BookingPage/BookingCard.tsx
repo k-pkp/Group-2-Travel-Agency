@@ -1,3 +1,4 @@
+import { calculateStayPrice, countNights, formatUsd } from "@/lib/pricing";
 import { API_BASE } from "@/lib/api";
 import React, { useEffect, useState } from "react";
 import { HotelInfo } from "./HotelInfo";
@@ -105,16 +106,13 @@ export function BookingCard({userId, checkInDate, checkOutDate}: BookingCardProp
       .catch((error) => console.error("Error fetching hotels and images:", error));
   }, [hotelIdParam]);
 
-   // Calculate base price, taxes, and total price
-  let price = selectedHotel ? selectedHotel.price : 0
-  let tax = price * (7 / 100);
-  let totalPrice = price + tax + 5;
-    // Define price breakdown for the order summary
+  const nights = countNights(checkInDate, checkOutDate);
+  const stay_price = calculateStayPrice(selectedHotel ? selectedHotel.price : 0, nights);
   const priceDetails = [
-    { label: "Base Fare", amount: `$${selectedHotel ? selectedHotel.price : 0}` },
-    { label: "Discount", amount: "$0" },
-    { label: "Taxes", amount: "$"+tax.toFixed(2) },
-    { label: "Service Fee", amount: "$5" },
+    { label: `Base fare (${nights} ${nights === 1 ? "night" : "nights"})`, amount: formatUsd(stay_price.base) },
+    { label: "Discount", amount: formatUsd(0) },
+    { label: "Taxes (7%)", amount: formatUsd(stay_price.tax) },
+    { label: "Service fee", amount: formatUsd(stay_price.serviceFee) },
   ];
 
   const Navigate = useNavigate();
@@ -156,7 +154,7 @@ export function BookingCard({userId, checkInDate, checkOutDate}: BookingCardProp
           reviews={selectedHotel ? selectedHotel.reviews : "N/A"}
           hotelImage={selectedHotel ? selectedHotel.image : "https://placehold.co/300"}
           priceDetails={priceDetails}
-          totalAmount={"$"+totalPrice.toFixed(2)}
+          totalAmount={formatUsd(stay_price.total)}
           onContinue={handleContinue}
         />
       </div>

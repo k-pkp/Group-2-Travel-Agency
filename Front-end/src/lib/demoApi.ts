@@ -218,11 +218,16 @@ export function installDemoApi(): void {
 
     if (!backend_unreachable) {
       try {
-        return await real_fetch(input, init);
+        const response = await real_fetch(input, init);
+        // A 5xx usually means the server is up but MySQL is not; demo data keeps the site usable.
+        if (response.status < 500 || DEMO_MODE !== "auto") {
+          return response;
+        }
+        console.info(`[Traveloke] Backend returned ${response.status}, switching to built-in demo data.`);
       } catch {
-        backend_unreachable = true;
         console.info("[Traveloke] Backend unreachable, switching to built-in demo data.");
       }
+      backend_unreachable = true;
     }
     return handle_demo_request(path, init);
   };

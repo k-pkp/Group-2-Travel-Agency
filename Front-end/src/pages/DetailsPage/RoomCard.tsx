@@ -1,49 +1,48 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 
-// Defining the interface for RoomCard component props
 interface RoomCardProps {
   id: number;
   image: string;
   name: string;
+  detail: string;
+  hotelName: string;
   price: number;
   checkInDate: string;
   checkOutDate: string;
 }
 
-// RoomCard component definition
-const RoomCard: React.FC<RoomCardProps> = ({ id, image, name, price, checkInDate, checkOutDate }) => {
+/** One bookable room row: thumbnail, room name, details, price and book button. */
+function RoomCard({ id, image, name, detail, hotelName, price, checkInDate, checkOutDate }: RoomCardProps) {
   const navigate = useNavigate();
-  const handleClick = () => {
-    navigate("/Booking?id=" + id + '&checkInDate=' + checkInDate + '&checkOutDate=' + checkOutDate);
-  }
+
+  /** Opens the booking page for this hotel with the chosen dates. */
+  const handle_book = () => {
+    navigate(`/Booking?id=${id}&checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`);
+  };
+
   return (
-    <>
-      <div className="flex w-full items-center gap-[40px_100px] justify-between flex-wrap max-md:max-w-full">
-        <div className="self-stretch flex min-w-60 items-center gap-4 text-base font-medium my-auto">
-          <img
-            src={image}
-            alt={name}
-            className="aspect-[1] object-contain w-12 rounded self-stretch shrink-0 my-auto"
-          />
-          <div className="self-stretch my-auto">{name}</div>
-        </div>
-        <div className="self-stretch flex min-w-60 items-center gap-[40px_64px] font-semibold my-auto">
-          <div className="text-2xl self-stretch my-auto">
-            ${price}
-            <span className="text-[14px] leading-[17px]">/night</span>
-          </div>
-          <div className="self-stretch text-sm w-[150px] my-auto">
-            <button className="self-stretch rounded min-h-12 w-full gap-1 p-4 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer"
-            onClick={handleClick}>
-              Book now
-            </button>
-          </div>
+    <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-4">
+        <img src={image} alt={`${name} at ${hotelName}`} loading="lazy" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+        <div>
+          <p className="font-semibold text-foreground">{name}</p>
+          <p className="text-sm text-muted-foreground">{detail}</p>
         </div>
       </div>
-      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-4" />
-    </>
+      <div className="flex items-center justify-between gap-6 sm:justify-end">
+        <p className="text-xl font-bold text-foreground">
+          ${price}
+          <span className="text-sm font-medium text-muted-foreground"> / night</span>
+        </p>
+        <button
+          onClick={handle_book}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+        >
+          Book now
+        </button>
+      </div>
+    </div>
   );
-};
+}
 
 export default RoomCard;

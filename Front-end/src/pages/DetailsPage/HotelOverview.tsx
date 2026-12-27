@@ -1,39 +1,36 @@
-import React from "react";
+import { ratingLabel } from "@/lib/rating";
 
-// Define the types for the props that will be passed into the component
 interface HotelOverviewProps {
   description: string;
   rating: number;
   reviews: string;
 }
 
-// HotelOverview component to display the hotel description, rating, and reviews
-const HotelOverview: React.FC<HotelOverviewProps> = ({
-  description,
-  rating,
-  reviews,
-}) => {
+const highlights = ["Near city centre", "Free Wi-Fi", "24-hour front desk", "Free cancellation"];
+
+/** Overview text, score card and quick highlights for the hotel. */
+function HotelOverview({ description, rating, reviews }: HotelOverviewProps) {
   return (
-    <div className="w-full mt-16 max-md:max-w-full max-md:mt-10">
-      <div className="w-full">
-        <h2 className="text-xl font-normal">Overview</h2>
-        <p className="text-base font-medium opacity-75 mt-4 max-md:max-w-full">
-          {description}
-        </p>
-      </div>
-      <div className="flex w-[166px] max-w-full gap-4 mt-8">
-        <div className="bg-secondary flex min-h-[145px] w-[166px] gap-2.5 pl-4 pr-16 py-[17px] rounded-xl max-md:pr-5">
-          <div>
-            <div className="text-[32px] font-normal">{rating.toFixed(1)}</div>
-            <div className="mt-8">
-              <div className="text-base font-bold">Very good</div>
-              <div className="text-sm font-medium mt-1">{reviews} reviews</div>
-            </div>
-          </div>
+    <section className="py-10" aria-labelledby="overview-heading">
+      <h2 id="overview-heading" className="text-xl font-bold text-foreground">Overview</h2>
+      <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{description}</p>
+      <div className="mt-6 flex flex-wrap gap-4">
+        <div className="flex min-w-40 flex-col justify-between rounded-2xl bg-primary p-5 text-primary-foreground">
+          <span className="text-3xl font-bold">{rating.toFixed(1)}</span>
+          <span className="mt-6 font-semibold">{ratingLabel(rating)}</span>
+          <span className="text-sm text-blue-100">{reviews} reviews</span>
         </div>
+        {highlights.map((highlight) => (
+          <div
+            key={highlight}
+            className="flex min-w-40 items-end rounded-2xl bg-white p-5 font-semibold text-foreground ring-1 ring-slate-900/5"
+          >
+            {highlight}
+          </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
-};
+}
 
 export default HotelOverview;

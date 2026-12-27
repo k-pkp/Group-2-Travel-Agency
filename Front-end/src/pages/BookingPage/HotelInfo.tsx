@@ -22,7 +22,7 @@ export function HotelInfo({
             {roomType}
           </div>
         </div>
-        <div className="self-stretch text-[32px] text-rose-600 font-bold text-right my-auto">
+        <div className="self-stretch text-[32px] text-foreground font-bold text-right my-auto">
           ${pricePerNight}
           <span className="text-sm leading-[17px]">/night</span>
         </div>

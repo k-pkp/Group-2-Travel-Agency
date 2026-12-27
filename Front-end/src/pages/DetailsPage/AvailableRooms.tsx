@@ -1,7 +1,6 @@
 import RoomCard from "./RoomCard";
 
-// Define the Room interface (shape of the room data)
-interface Room {
+interface AvailableRoomsProps {
   id: number;
   image: string;
   name: string;
@@ -10,31 +9,34 @@ interface Room {
   checkOutDate: string;
 }
 
-// Define the AvailableRooms component which accepts Room properties as props
-const AvailableRooms = ({
-  id,
-  image,
-  name,
-  price,
-  checkInDate,
-  checkOutDate,
-}: Room) => {
+const room_types = [
+  { label: "Superior Double", detail: "1 double bed · 24 m² · City view", price_multiplier: 1 },
+  { label: "Deluxe Twin", detail: "2 single beds · 30 m² · Balcony", price_multiplier: 1.25 },
+  { label: "Junior Suite", detail: "1 king bed · 45 m² · Lounge area", price_multiplier: 1.7 },
+];
 
+/** List of room types for the hotel, priced from its base nightly rate. */
+function AvailableRooms({ id, image, name, price, checkInDate, checkOutDate }: AvailableRoomsProps) {
   return (
-    <div className="w-full mt-16 max-md:mt-10">
-      <h2 className="text-xl font-normal">Available Rooms</h2>
-      <div className="w-full mt-8 max-md:max-w-full">
+    <section className="py-10" aria-labelledby="rooms-heading">
+      <h2 id="rooms-heading" className="text-xl font-bold text-foreground">Available rooms</h2>
+      <div className="mt-5 divide-y divide-border overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/5">
+        {room_types.map((room) => (
           <RoomCard
+            key={room.label}
             id={id}
             image={image}
-            name={name}
-            price={price}
+            name={room.label}
+            detail={room.detail}
+            hotelName={name}
+            price={Math.round(price * room.price_multiplier)}
             checkInDate={checkInDate}
             checkOutDate={checkOutDate}
           />
+        ))}
       </div>
-    </div>
+    </section>
   );
-};
+}
 
 export default AvailableRooms;
