@@ -35,7 +35,7 @@ const AccountDetails = ({name, email, password, phone, address, dob}: UserData) 
   return (
     <section className="w-full max-w-[1232px] mx-auto my-10">
       <h1 className="text-black text-[32px] font-normal">Account</h1>
-      <div className="shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white w-full text-[#121] mt-4 px-6 py-8 rounded-2xl max-md:max-w-full max-md:px-5">
+      <div className="shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white w-full text-foreground mt-4 px-6 py-8 rounded-2xl max-md:max-w-full max-md:px-5">
        
         <div className="flex w-full items-center gap-[40px_100px] justify-between flex-wrap max-md:max-w-full">
           <div className="self-stretch my-auto">

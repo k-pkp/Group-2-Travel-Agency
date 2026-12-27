@@ -16,6 +16,7 @@ interface OrderSummaryProps {
   onContinue: () => void;
 }
 
+/** Price breakdown card shown beside the booking form. */
 export function OrderSummary({
   hotelName,
   roomType,
@@ -27,7 +28,7 @@ export function OrderSummary({
   onContinue,
 }: OrderSummaryProps) {
   return (
-    <div className="relative item-center shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white min-w-60 overflow-hidden text-[#121] flex-1 shrink basis-[0%] p-6 rounded-xl max-md:max-w-full max-md:px-5 flex flex-col">
+    <div className="relative item-center shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white min-w-60 overflow-hidden text-foreground flex-1 shrink basis-[0%] p-6 rounded-xl max-md:max-w-full max-md:px-5 flex flex-col">
       <div className="flex w-full items-stretch gap-6">
         <img
           src={hotelImage}
@@ -41,7 +42,7 @@ export function OrderSummary({
           </div>
           <div className="flex w-full items-center gap-2 text-xs font-medium mt-4">
             <div className="self-stretch whitespace-nowrap w-10 my-auto">
-              <div className="self-stretch rounded border border-[color:var(--Mint-Green,#8DB1D3)] min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid">
+              <div className="self-stretch rounded border border-primary min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid">
                 {rating}
               </div>
             </div>
@@ -75,7 +76,7 @@ export function OrderSummary({
       </div>
       
       <Button 
-        className="absolute bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer font-medium py-3 mx-5 bottom-10 inset-x-0 text-lg"
+        className="absolute bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer font-medium py-3 mx-5 bottom-10 inset-x-0 text-lg"
         onClick={onContinue}
       >
         Continue

@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Header from "../Header";
@@ -43,7 +44,7 @@ const Account = () => {
         const storedUserId = localStorage.getItem('userId'); // Get it again right before the fetch
         console.log('useEffect (fetch /user) - userId to send:', storedUserId);
         if (storedUserId) {
-          fetch("http://localhost:8081/user", {
+          fetch(`${API_BASE}/user`, {
             method: 'GET',
             headers: {
               'user-id': storedUserId,

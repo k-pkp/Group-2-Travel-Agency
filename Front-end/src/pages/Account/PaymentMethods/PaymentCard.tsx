@@ -32,7 +32,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
 
   return (
     <div
-      className="bg-[#8DB1D3] min-w-60 w-[378px] p-6 rounded-2xl cursor-pointer hover:shadow-md transition-shadow text-white"
+      className="bg-primary min-w-60 w-[378px] p-6 rounded-2xl cursor-pointer hover:shadow-md transition-shadow text-white"
       onClick={onClick}
       role="button"
       aria-label={`Credit card ending in ${lastFourDigits}`}

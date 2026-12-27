@@ -1,6 +1,6 @@
 export function TermsAndConditions() {
   return (
-    <div className="w-full text-[#121] mt-16 max-md:max-w-full max-md:mt-10">
+    <div className="w-full text-foreground mt-16 max-md:max-w-full max-md:mt-10">
       <div className="w-full gap-2 text-2xl font-semibold max-md:max-w-full">
         Terms and Conditions
       </div>

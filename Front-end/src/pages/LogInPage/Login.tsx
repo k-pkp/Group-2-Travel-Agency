@@ -8,7 +8,7 @@ const Login = () => {
       <div className="w-full max-w-[1234px] max-md:max-w-full">
         <div className="gap-5 flex max-md:flex-col max-md:items-stretch">
           <section className="w-[45%] max-md:w-full max-md:ml-0 items-center justify-center grid grid-cols-1">
-          <a href="/"><h1 className="text-4xl font-semibold text-zinc-900">Travelok<span className="text-[#8DB1D3]">è</span></h1></a>
+          <a href="/"><h1 className="text-4xl font-semibold text-zinc-900">Travelok<span className="text-primary">è</span></h1></a>
             <div className="max-w-[400px] w-full max-md:max-w-full max-md:mt-10">
               <LoginForm />
             </div>

@@ -110,7 +110,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
               </div>
               <div className="flex items-center gap-1 mt-3">
                 <div className="self-stretch whitespace-nowrap w-10 my-auto">
-                  <div className="self-stretch rounded border border-[#8DB1D3] min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid">
+                  <div className="self-stretch rounded border border-primary min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid">
                     {rating}
                   </div>
                 </div>
@@ -122,7 +122,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
           </div>
           <div className="flex flex-col items-stretch text-xs font-medium w-[102px] mr-5">
             <div className="opacity-75">starting from</div>
-            <div className="text-[#FF8682] text-right text-2xl font-bold">
+            <div className="text-rose-600 text-right text-2xl font-bold">
               {`$${price}`}
               <span className="text-sm leading-[17px]">/night</span>
             </div>
@@ -131,7 +131,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
         </div>
         <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-6 max-md:max-w-full" />
         <div className="flex max-w-full w-[492px] gap-4 text-sm font-semibold mt-6">
-          <button className="min-w-60 w-full flex-1 shrink basis-[0%] max-md:max-w-full rounded min-h-12 gap-1 p-4 bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer" onClick={handleClick}>
+          <button className="min-w-60 w-full flex-1 shrink basis-[0%] max-md:max-w-full rounded min-h-12 gap-1 p-4 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer" onClick={handleClick}>
             View Place
           </button>
         </div>

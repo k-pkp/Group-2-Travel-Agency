@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useEffect, useState } from "react";
 import { HotelInfo } from "./HotelInfo";
 import { CheckInOut } from "./CheckInOut";
@@ -70,8 +71,8 @@ export function BookingCard({userId, checkInDate, checkOutDate}: BookingCardProp
   useEffect(() => {
 
     Promise.all([
-      fetch("http://localhost:8081/hotel").then((res) => res.json()),
-      fetch("http://localhost:8081/image").then((res) => res.json())
+      fetch(`${API_BASE}/hotel`).then((res) => res.json()),
+      fetch(`${API_BASE}/image`).then((res) => res.json())
     ])
       .then(([hotelsJson, imagesJson]) => {
         const mappedHotels: Hotel[] = hotelsJson.map((item: HotelApiResponse) => {

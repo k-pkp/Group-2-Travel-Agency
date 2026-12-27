@@ -79,7 +79,7 @@ const Booking = () => {
         rel="stylesheet"
       />
 
-      <main className="flex flex-col gap-4 max-w-screen-xl mx-auto my-0 p-5 font-['Montserrat']">
+      <main className="flex flex-col gap-4 max-w-screen-xl mx-auto my-0 p-5">
         <BookingHeader
           onFilterClick={handleFilterClick}
         />

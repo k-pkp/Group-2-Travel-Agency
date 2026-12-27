@@ -10,7 +10,7 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({ icons }) => {
       {icons.map((icon, index) => (
         <button
           key={index}
-          className="justify-center items-center rounded border border-[#8DB1D3] flex flex-col flex-1 shrink basis-[0%] px-6 py-4 border-solid hover:bg-gray-50 transition-colors"
+          className="justify-center items-center rounded border border-primary flex flex-col flex-1 shrink basis-[0%] px-6 py-4 border-solid hover:bg-gray-50 transition-colors"
           >
           <img
             src={icon}

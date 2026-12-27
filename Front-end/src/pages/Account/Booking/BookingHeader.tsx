@@ -29,7 +29,7 @@ export const BookingHeader: React.FC<BookingHeaderProps> = ({
         role="button"
         tabIndex={0}
       >
-        <span className="text-sm font-bold text-[#112211]">Upcoming</span>
+        <span className="text-sm font-bold text-foreground">Upcoming</span>
         <ChevronDownIcon />
       </div>
     </header>

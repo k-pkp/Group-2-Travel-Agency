@@ -34,7 +34,7 @@ const HotelDetails: React.FC<HotelDetailsProps> = ({
   // JSX structure for rendering the hotel details
   return (
     <div className="flex gap-[40px_100px] justify-between flex-wrap mt-8 max-md:max-w-full">
-      <div className="flex min-w-60 flex-col items-stretch text-[#121] max-md:max-w-full">
+      <div className="flex min-w-60 flex-col items-stretch text-foreground max-md:max-w-full">
         <div className="flex items-center gap-4 flex-wrap max-md:max-w-full">
           <h1 className="text-2xl font-normal self-stretch my-auto">{name}</h1>
           <div className="self-stretch flex items-center gap-1 text-xs font-medium my-auto">
@@ -64,12 +64,12 @@ const HotelDetails: React.FC<HotelDetailsProps> = ({
         </div>
       </div>
       <div className="flex flex-col w-[150px]">
-        <div className="text-[#FF8682] text-right text-2xl font-bold">
+        <div className="text-rose-600 text-right text-2xl font-bold">
           <span className="text-[32px] leading-[39px]">${price}</span>
           <span className="text-[14px] leading-[17px]">/night</span>
         </div>
-        <div className="flex max-w-full w-[150px] gap-[15px] text-sm text-[#121] font-semibold mt-4">
-          <button className="rounded min-h-12 w-full gap-1 p-4 text-center bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer" onClick={handleClick}>
+        <div className="flex max-w-full w-[150px] gap-[15px] text-sm text-foreground font-semibold mt-4">
+          <button className="rounded min-h-12 w-full gap-1 p-4 text-center bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer" onClick={handleClick}>
             Book now
           </button>
         </div>

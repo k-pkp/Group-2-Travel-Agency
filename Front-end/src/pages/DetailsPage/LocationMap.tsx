@@ -62,7 +62,7 @@ const LocationMap: React.FC<LocationMapProps> = ({
           Location/Map
         </h2>
         <div className="self-stretch text-sm font-semibold w-[189px] my-auto">
-          <button className="self-stretch rounded min-h-12 w-full gap-1 p-4 bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer"
+          <button className="self-stretch rounded min-h-12 w-full gap-1 p-4 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer"
             onClick={handleClickViewMaps}
           >
             View on google maps

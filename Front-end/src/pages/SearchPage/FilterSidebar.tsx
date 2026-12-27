@@ -60,11 +60,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   return (
     <div>
-      <div className="text-[#121] text-xl font-semibold">Filters</div>
+      <div className="text-foreground text-xl font-semibold">Filters</div>
 
       {/* Price Filter */}
       <div className="w-full max-w-[343px] mt-8">
-        <div className="flex w-full gap-[40px_100px] text-base text-[#121] font-semibold whitespace-nowrap justify-between">
+        <div className="flex w-full gap-[40px_100px] text-base text-foreground font-semibold whitespace-nowrap justify-between">
           <div>Price</div>
           <button onClick={() => setPriceExpanded(!priceExpanded)}>
             <img
@@ -89,7 +89,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               onValueChange={onPriceRangeChange}  // Use the prop callback
               className="w-full"
             />
-            <div className="flex justify-between text-xs text-[#121] font-medium whitespace-nowrap mt-4">
+            <div className="flex justify-between text-xs text-foreground font-medium whitespace-nowrap mt-4">
               <div>${priceRange[0]}</div>
               <div className="text-right">${priceRange[1]}</div>
             </div>
@@ -99,7 +99,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
       {/* You can leave the rest of the filters (Rating, Freebies, Amenities) unchanged */}
       <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px max-w-full w-[343px] mt-8" />
-      <div className="w-full max-w-[343px] text-[#121] whitespace-nowrap mt-8">
+      <div className="w-full max-w-[343px] text-foreground whitespace-nowrap mt-8">
         <div className="flex w-full gap-[40px_100px] text-base font-semibold justify-between">
           <div>Rating</div>
           <button onClick={() => setRatingExpanded(!ratingExpanded)}>
@@ -119,9 +119,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             {["0+", "1+", "2+", "3+", "4+"].map((ratingLabel) => (
               <div key={ratingLabel} className="w-10">
                 <button
-                  className={`w-full rounded border border-[#8DB1D3] min-h-8 px-3 py-[9px] ${
+                  className={`w-full rounded border border-primary min-h-8 px-3 py-[9px] ${
                     // Highlight if the current rate equals the parsed rating value.
-                    rate === parseInt(ratingLabel) ? "bg-[#8DB1D3] text-white" : "text-[#121]"
+                    rate === parseInt(ratingLabel) ? "bg-primary text-white" : "text-primary-foreground"
                   }`}
                   onClick={() => handleRatingClick(ratingLabel)}
                 >
@@ -133,7 +133,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         )}
       </div>
       <div className="bg-[rgba(17,34,17,0.25)] flex min-h-0 max-w-full w-[343px] mt-8" />
-      <div className="w-full text-[#121] mt-8">
+      <div className="w-full text-foreground mt-8">
         <div className="flex w-full gap-[40px_100px] text-base font-semibold whitespace-nowrap justify-between">
           <div>Freebies</div>
           <button onClick={() => setFreebiesExpanded(!freebiesExpanded)}>
@@ -159,7 +159,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   id={freebie.replace(/\s+/g, "-").toLowerCase()}
                   checked={selectedFreebies.includes(freebie)}
                   onCheckedChange={() => handleFreebieToggle(freebie)}
-                  className="h-6 w-6 rounded-sm border-gray-400 data-[state=checked]:bg-[#8DB1D3]"
+                  className="h-6 w-6 rounded-sm border-gray-400 data-[state=checked]:bg-primary"
                 />
                 <label
                   htmlFor={freebie.replace(/\s+/g, "-").toLowerCase()}
@@ -173,7 +173,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         )}
       </div>
       <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px max-w-full w-[343px] mt-8" />
-      <div className="w-full text-[#121] mt-8">
+      <div className="w-full text-foreground mt-8">
         <div className="w-full">
           <div className="flex w-full gap-[40px_100px] text-base font-semibold whitespace-nowrap justify-between">
             <div>Amenities</div>
@@ -200,7 +200,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                     id={amenity.replace(/\s+/g, "-").toLowerCase()}
                     checked={selectedAmenities.includes(amenity)}
                     onCheckedChange={() => handleAmenityToggle(amenity)}
-                    className="h-6 w-6 rounded-sm border-gray-400 data-[state=checked]:bg-[#8DB1D3]"
+                    className="h-6 w-6 rounded-sm border-gray-400 data-[state=checked]:bg-primary"
                   />
                   <label
                     htmlFor={amenity.replace(/\s+/g, "-").toLowerCase()}

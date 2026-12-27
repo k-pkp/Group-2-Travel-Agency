@@ -15,7 +15,7 @@ const ButtonIcon = React.forwardRef<HTMLButtonElement, ButtonIconProps>(
       <button
         ref={ref}
         className={cn(
-          "justify-center items-center rounded border border-[#8DB1D3] flex min-h-12 w-12 gap-1 h-12 px-3.5 border-solid",
+          "justify-center items-center rounded border border-primary flex min-h-12 w-12 gap-1 h-12 px-3.5 border-solid",
           className,
         )}
         {...props}

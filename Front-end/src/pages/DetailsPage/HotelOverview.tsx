@@ -22,7 +22,7 @@ const HotelOverview: React.FC<HotelOverviewProps> = ({
         </p>
       </div>
       <div className="flex w-[166px] max-w-full gap-4 mt-8">
-        <div className="bg-[#8DB1D3] flex min-h-[145px] w-[166px] gap-2.5 pl-4 pr-16 py-[17px] rounded-xl max-md:pr-5">
+        <div className="bg-secondary flex min-h-[145px] w-[166px] gap-2.5 pl-4 pr-16 py-[17px] rounded-xl max-md:pr-5">
           <div>
             <div className="text-[32px] font-normal">{rating.toFixed(1)}</div>
             <div className="mt-8">

@@ -51,7 +51,7 @@ export const LoginCarousel: React.FC = () => {
             >
               {index === current ? (
                 <div
-                  className="h-2 bg-[#8DB1D3] rounded-full"
+                  className="h-2 bg-primary rounded-full"
                   style={{ width: '40px' }}
                 />
               ) : (

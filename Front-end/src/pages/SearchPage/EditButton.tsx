@@ -14,7 +14,7 @@ const EditButton: React.FC<EditButtonProps> = ({ isAdmin, isEditorMode, onToggle
   
   return (
     <Button
-      className="bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer px-4 py-2 rounded-md"
+      className="bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer px-4 py-2 rounded-md"
       onClick={onToggleEditorMode}
     >
       {isEditorMode ? "Exit Edit Mode" : "Edit Listings"}

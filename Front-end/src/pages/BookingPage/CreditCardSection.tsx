@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import * as React from "react";
 import { RadioButton } from "@/components/ui/radio-button";
 import { AddCardDialog } from "./AddCardDialog";
@@ -22,6 +23,7 @@ interface CreditCard {
     country?: string;
 }
 
+/** Lists the saved cards for the user and lets them pick or add one. */
 export function CreditCardSection({
   selectedOption,
   onOptionChange,
@@ -59,7 +61,7 @@ export function CreditCardSection({
   useEffect(() => {
     if (!userId) return;
   
-    fetch("http://localhost:8081/paymentMethod")
+    fetch(`${API_BASE}/paymentMethod`)
       .then((res) => res.json())
       .then((json: any[]) => {
         
@@ -90,6 +92,7 @@ export function CreditCardSection({
   const [isAddCardDialogOpen, setIsAddCardDialogOpen] = React.useState(false);
   const { toast } = useToast();
 
+  /** Marks a saved card as the one to pay with. */
   const handleCardSelection = (cardId: string) => {
     setSelectedCardId(cardId);
     onOptionChange("card");
@@ -104,6 +107,7 @@ export function CreditCardSection({
   };
 
 
+  /** Removes a saved card from the list without selecting it. */
   const handleDeleteCard = (cardId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     
@@ -171,7 +175,7 @@ const addCardToDatabase = async (newCard: {
     }
     const expiryDate = expiryDateTwoDigitYear.year(fullYear).startOf('month').format('YYYY-MM-DD');
     console.log('expiryDate=', expiryDate);
-    const response = await fetch("http://localhost:8081/paymentMethod", {
+    const response = await fetch(`${API_BASE}/paymentMethod`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -246,12 +250,12 @@ const handleAddCard = async (formValues: {
           key={card.id}
           className={`justify-between items-center flex w-full gap-[40px_100px] flex-wrap p-4 rounded-xl mb-4 max-md:max-w-full cursor-pointer transition-colors ${
             selectedOption === "card" && selectedCardId === card.id 
-              ? "bg-[#8DB1D3]" 
+              ? "bg-primary" 
               : "bg-gray-100 hover:bg-gray-200"
           }`}
           onClick={() => handleCardSelection(card.id)}
         >
-          <div className="self-stretch flex items-center gap-8 text-[#121] font-normal my-auto">
+          <div className="self-stretch flex items-center gap-8 text-foreground font-normal my-auto">
             <img
               src={getCardTypeImage(card.cardType)}
               alt="Credit card"
@@ -284,11 +288,11 @@ const handleAddCard = async (formValues: {
       ))}
       
       <div 
-        className="justify-center items-center border-[color:var(--Mint-Green,#8DB1D3)] flex min-h-[189px] w-full flex-col text-xs text-[#121] font-medium mt-4 px-6 py-[50px] rounded-[15px] border-2 border-dashed max-md:max-w-full max-md:px-5 cursor-pointer hover:bg-gray-50 transition-colors"
+        className="justify-center items-center border-primary flex min-h-[189px] w-full flex-col text-xs text-foreground font-medium mt-4 px-6 py-[50px] rounded-[15px] border-2 border-dashed max-md:max-w-full max-md:px-5 cursor-pointer hover:bg-gray-50 transition-colors"
         onClick={() => setIsAddCardDialogOpen(true)}
       >
-        <div className="bg-[#F4F5F6] rounded-full p-4">
-          <CreditCardIcon className="w-8 h-8 text-[#8DB1D3]" />
+        <div className="bg-secondary rounded-full p-4">
+          <CreditCardIcon className="w-8 h-8 text-primary" />
         </div>
         <div className="opacity-75 mt-2.5">Add a new card</div>
       </div>
