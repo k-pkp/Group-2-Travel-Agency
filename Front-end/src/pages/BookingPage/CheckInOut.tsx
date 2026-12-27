@@ -12,11 +12,7 @@ export function CheckInOut({ checkInDate, checkOutDate }: CheckInOutProps) {
           <div className="opacity-60">Check-In</div>
         </div>
       </div>
-        <img
-          src=""
-          alt="Divider"
-          className="w-45 mt-6"
-        />
+        <div className="mx-6 mt-6 h-px flex-1 border-t border-dashed border-border" aria-hidden="true" />
       <div className="self-stretch flex flex-col items-stretch text-foreground justify-center my-auto">
         <div className="gap-2 text-xl font-semibold">{checkOutDate}</div>
         <div className="flex gap-2 text-sm font-medium whitespace-nowrap mt-2">
