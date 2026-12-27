@@ -1,356 +1,213 @@
-const express = require('express');
-const mysql = require('mysql2');
-const cors = require('cors');
+require("dotenv").config();
+
+const express = require("express");
+const mysql = require("mysql2");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
+const bcrypt = require("bcryptjs");
+
+const PORT = Number(process.env.PORT) || 8081;
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
 
 const db = mysql.createPool({
-    host: "localhost",
-    user: "[Replace with your actual MySQL Username || default: root]",
-    password: "[Replace with your actual MySQL Password]",
-    database: "HotelBookingSystem"
+  host: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "HotelBookingSystem",
+  waitForConnections: true,
+  connectionLimit: 10,
 });
 
-db.getConnection((err, connection) => {
-    if (err) {
-        console.error('Database connection failed:', err);
-        return;
-    }
-    console.log('Successfully connected to the database!');
-    connection.release();
+db.getConnection((error, connection) => {
+  if (error) {
+    console.error(
+      `Database connection failed (${error.code}). Check DB_* values in Back-end/.env.`
+    );
+    return;
+  }
+  console.log("Connected to MySQL.");
+  connection.release();
 });
 
 const app = express();
-
 app.use(express.json());
-app.use(cors());
-
-// Middleware to get the logged-in user's ID from the 'user-id' header
-const cookieParser = require('cookie-parser');
 app.use(cookieParser());
-const bodyParser = require('body-parser');
-app.use(bodyParser.json());
-const getLoggedInUserId = (req) => {
-    console.log('All headers and cookies received:', { headers: req.headers, cookies: req.cookies });
-    let userId = req.cookies.userId; // Try to read from the 'userId' cookie first
-  
-    if (!userId) {
-      // If no 'userId' cookie is found, try reading from the headers
-      userId = req.headers['user-id'] || req.headers['User-Id'] || req.headers['USER-ID'];
-    }
-  
-    console.log('Extracted userId:', userId);
-    return userId;
-  };
+app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 
-app.get('/user', (req, res) => {
-    const loggedInUserId = getLoggedInUserId(req); // Use the middleware
-    console.log('loggedInUserId in /user:', loggedInUserId);
-    if (!loggedInUserId) {
-      console.log('Unauthorized access attempt on /user');
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
-
-  var user;
-  const sql = "SELECT * FROM user WHERE UserID = ?";
-  console.log('SQL Query:', sql, [loggedInUserId]);
-  db.query(sql, [loggedInUserId], (err, data) => {
-    if (err) {
-      console.error('Database error:', err);
-      return res.status(500).json(err);
-    }
-    console.log('Database data:', data);
-    user = data[0];
-    if (data.length === 0) {
-      console.log('User not found in database:', loggedInUserId);
-      return res.status(404).json({ message: 'User not found' });
-    }
-    return res.json(data);
-  });
-});
-
-app.get('/Hotel', (req, res) => {
-    const sql = "SELECT * FROM Hotel";
-    db.query(sql, (err, data) => {
-        if (err) return res.json(err);
-        return res.json(data);
-    });
-});
-
-app.get('/image', (req, res) => {
-    const sql = "SELECT * FROM image";
-    db.query(sql, (err, data) => {
-        if (err) return res.json(err);
-        return res.json(data);
-    });
-});
-
-app.get('/payments', (req, res) => {
-    const sql = "SELECT * FROM payments";
-    db.query(sql, (err, data) => {
-        if (err) return res.json(err);
-        return res.json(data);
-    });
-});
-
-function logLoginAttempt(email, timestamp, status, ipAddress = null, userId = null) {
-    const logSql = `
-        INSERT INTO Login_Log (UserID, LoginTime, LoginStatus, IPAddress)
-        VALUES (?, ?, ?, ?)
-    `;
-    let userIdToLog = null;
-
-    // Try to find the UserID based on the email for logging purposes
-    if (email) {
-        const findUserSql = "SELECT UserID FROM user WHERE email = ?";
-        db.query(findUserSql, [email], (findErr, findResults) => {
-            if (findResults && findResults.length > 0) {
-                userIdToLog = findResults[0].UserID;
-            }
-            // Log the attempt with the found UserID (or null if not found)
-            db.query(logSql, [userIdToLog, timestamp, status, ipAddress], (logErr, logResults) => {
-                if (logErr) {
-                    console.error('Error logging login attempt:', logErr);
-                } else {
-                    console.log('Login attempt logged:', { email, timestamp, status, ipAddress, userId: userIdToLog });
-                }
-            });
-        });
-    } else {
-        // If no email is available (shouldn't happen in login), log with null UserID
-        db.query(logSql, [null, timestamp, status, ipAddress], (logErr, logResults) => {
-            if (logErr) {
-                console.error('Error logging login attempt:', logErr);
-            } else {
-                console.log('Login attempt logged (no email):', { timestamp, status, ipAddress });
-            }
-        });
-    }
+/**
+ * Returns the logged-in user's id from the userId cookie or the user-id header.
+ * Note: this is a course-project session, not real authentication.
+ */
+function get_logged_in_user_id(request) {
+  return request.cookies.userId || request.get("user-id") || null;
 }
 
-app.get('/paymentMethod', (req, res) => {
-    const sql = "SELECT * FROM paymentMethods";
-    db.query(sql, (err, data) => {
-        if (err) return res.json(err);
-        return res.json(data);
+/** Sends a database error as HTTP 500 without leaking SQL details to the client. */
+function send_database_error(response, error, message = "Database error") {
+  console.error(`${message}:`, error.code || error.message);
+  return response.status(500).json({ message });
+}
+
+/** Runs a SELECT * on one table and sends the rows as JSON. */
+function send_table(table_name) {
+  return (request, response) => {
+    db.query(`SELECT * FROM ${table_name}`, (error, rows) => {
+      if (error) return send_database_error(response, error);
+      return response.json(rows);
     });
-});
+  };
+}
 
-app.post('/login', (req, res) => {
-  const { email, password } = req.body;
-  console.log('Backend - Received email:', email ? email.trim() : email);
-  console.log('Backend - Received password:', password ? password.trim() : password);
-  const loginTimestamp = new Date();
-  const ipAddress = req.ip;
-  let loginStatus = 'failed'; // Default status
+/**
+ * Checks a login password. Supports bcrypt hashes and, for the original seed
+ * data, plain-text values (those are upgraded to a hash on the next login).
+ */
+async function verify_password(stored_value, password) {
+  if (!stored_value || !password) return { is_valid: false, needs_upgrade: false };
+  if (stored_value.startsWith("$2")) {
+    return { is_valid: await bcrypt.compare(password, stored_value), needs_upgrade: false };
+  }
+  return { is_valid: stored_value.trim() === password.trim(), needs_upgrade: true };
+}
 
-  const sql = "SELECT * FROM user WHERE email = ?";
+/** Records one login attempt in Login_Log; failures here never block the login. */
+function log_login_attempt(user_id, status, ip_address) {
+  const sql = "INSERT INTO Login_Log (UserID, LoginTime, LoginStatus, IPAddress) VALUES (?, ?, ?, ?)";
+  db.query(sql, [user_id, new Date(), status, ip_address], (error) => {
+    if (error) console.error("Could not write login log:", error.code);
+  });
+}
 
-  db.query(sql, [email ? email.trim() : email], (err, results) => {
-      if (err) {
-          console.error('Database error during login:', err);
-          loginStatus = 'error';
-          logLoginAttempt(email, loginTimestamp, loginStatus, ipAddress);
-          return res.status(500).json({ error: 'Database error' });
-      }
+app.get("/", (request, response) => response.json("Hello from Backend"));
 
-      if (results.length === 0) {
-          loginStatus = 'user_not_found';
-          logLoginAttempt(email, loginTimestamp, loginStatus, ipAddress);
-          return res.status(401).json({ error: 'Invalid credentials' });
-      }
+app.get("/hotel", send_table("Hotel"));
+app.get("/image", send_table("image"));
+app.get("/payments", send_table("payments"));
+app.get("/booking", send_table("booking"));
+app.get("/paymentMethod", send_table("paymentMethods"));
 
-      const user = results[0];
-      console.log('Backend - Retrieved user:', user);
-      console.log('Backend - Stored PasswordHash (Plain Text!):', user.PasswordHash);
+app.get("/user", (request, response) => {
+  const user_id = get_logged_in_user_id(request);
+  if (!user_id) return response.status(401).json({ error: "Unauthorized" });
 
-      // INSECURE: Directly comparing plain text passwords
-      if (user.PasswordHash && password && user.PasswordHash.trim() === password.trim()) {
-          loginStatus = 'success';
-          logLoginAttempt(email, loginTimestamp, loginStatus, ipAddress, user.UserID);
-          res.json({
-              UserID: user.UserID,
-              UserType: user.UserType,
-              Email: user.email
-          });
-      } else {
-          loginStatus = 'invalid_password';
-          logLoginAttempt(email, loginTimestamp, loginStatus, ipAddress);
-          return res.status(401).json({ error: 'Invalid credentials' });
-      }
+  const sql = "SELECT UserID, Name, UserType, email, PhoneNumber, DateOfBirth, Address FROM user WHERE UserID = ?";
+  db.query(sql, [user_id], (error, rows) => {
+    if (error) return send_database_error(response, error);
+    if (rows.length === 0) return response.status(404).json({ message: "User not found" });
+    return response.json(rows);
   });
 });
 
-app.get('/login', (req, res) => {
-    res.send("Use POST method to login with JSON body { email, password }");
-});
+app.post("/login", (request, response) => {
+  const email = String(request.body.email || "").trim();
+  const password = String(request.body.password || "");
+  if (!email || !password) {
+    return response.status(400).json({ error: "Email and password are required" });
+  }
 
-app.get('/', (re, res) => {
-    return res.json('Hello from Backend');
-});
+  db.query("SELECT * FROM user WHERE email = ?", [email], async (error, rows) => {
+    if (error) {
+      log_login_attempt(null, "error", request.ip);
+      return send_database_error(response, error);
+    }
+    const user = rows[0];
+    if (!user) {
+      log_login_attempt(null, "user_not_found", request.ip);
+      return response.status(401).json({ error: "Invalid email or password" });
+    }
 
-app.listen(8081, () => {
-    console.log('Listening on port 8081');
-});
+    const { is_valid, needs_upgrade } = await verify_password(user.PasswordHash, password);
+    if (!is_valid) {
+      log_login_attempt(user.UserID, "invalid_password", request.ip);
+      return response.status(401).json({ error: "Invalid email or password" });
+    }
 
-app.post('/hotel', (req, res) => {
-    const { name, address, city, country, rating, reviews, price, room, url1, url2, url3, url4, url5, freebies, amenities } = req.body;
-    const query = `
-      INSERT INTO Hotel (name, address, city, country, rating, reviews, price, room)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-    db.query(query, [name, address, city, country, rating, reviews, price, room], (err, hotelResult) => {
-      if (err) {
-        console.error('Error adding hotel:', err);
-        res.status(500).json({ message: 'Failed to add hotel to the database' });
-        return;
-      }
-      const newHotelId = hotelResult.insertId;
-  
-      // Insert image URLs into the Image table
-      const imageQuery = `
-        INSERT INTO Image (HotelID, url1, url2, url3, url4, url5)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `;
-      db.query(imageQuery, [newHotelId, url1, url2, url3, url4, url5], (imageErr) => {
-        if (imageErr) {
-          console.error('Error adding image URLs:', imageErr);
-          // Consider whether to rollback the hotel insertion if image fails
-          // For simplicity, we'll proceed here but you might want a more robust transaction
-        }
-        res.status(201).json({
-          HotelID: newHotelId,
-          name,
-          address,
-          city,
-          country,
-          rating,
-          reviews,
-          price,
-          room,
-          Image: url1 // Sending back the first image URL as the main Image
-        });
-      });
-    });
-  });
-  
-  // DELETE /hotel/:id - Delete a hotel by ID
-  app.delete('/hotel/:id', (req, res) => {
-    const hotelId = req.params.id;
-  
-    // 1. Delete associated images
-    const deleteImagesQuery = `DELETE FROM Image WHERE HotelID = ?`;
-    db.query(deleteImagesQuery, [hotelId], (err) => {
-      if (err) {
-        console.error('Error deleting associated images:', err);
-        res.status(500).json({ message: 'Failed to delete associated images' });
-        return;
-      }
-  
-      // 2. Delete the hotel after deleting images
-      const deleteHotelQuery = `DELETE FROM Hotel WHERE HotelID = ?`;
-      db.query(deleteHotelQuery, [hotelId], (err, result) => {
-        if (err) {
-          console.error('Error deleting hotel:', err);
-          res.status(500).json({ message: 'Failed to delete hotel' });
-          return;
-        }
-        if (result.affectedRows > 0) {
-          res.status(200).json({ message: `Hotel with ID ${hotelId} and associated images deleted successfully` });
-        } else {
-          res.status(404).json({ message: `Hotel with ID ${hotelId} not found` });
-        }
-      });
-    });
-  });
-
-  app.get('/booking', (req, res) => {
-    const sql = "SELECT * FROM booking";
-    db.query(sql, (err, data) => {
-        if (err) return res.json(err);
-        return res.json(data);
-    });
-});
-
-app.post('/paymentMethod', (req, res) => {
-  // Destructure fields from the request body
-  const {
-    UserID,
-    HolderName,      // the name on the card
-    CardNumber,
-    ExpirationDate,  // in YYYY-MM-DD format (or another valid MySQL format)
-    BillingAddress
-  } = req.body;
-
-  // SQL Insert query for `paymentmethods`
-  const query = `
-    INSERT INTO paymentmethods
-      (UserID, HolderName, CardNumber, ExpirationDate, BillingAddress)
-    VALUES (?, ?, ?, ?, ?)
-  `;
-
-  // Execute the query
-  db.query(
-    query,
-    [UserID, HolderName, CardNumber, ExpirationDate, BillingAddress],
-    (err, result) => {
-      if (err) {
-        console.error('Error adding card:', err);
-        return res.status(500).json({ message: 'Failed to add card to the database' });
-      }
-
-      // The newly inserted row’s ID is available as `result.insertId`
-      return res.status(201).json({
-        PaymentMethodID: result.insertId,
-        UserID,
-        HolderName,
-        CardNumber,
-        ExpirationDate,
-        BillingAddress
+    if (needs_upgrade) {
+      const hash = await bcrypt.hash(password, 10);
+      db.query("UPDATE user SET PasswordHash = ? WHERE UserID = ?", [hash, user.UserID], (update_error) => {
+        if (update_error) console.error("Could not upgrade password hash:", update_error.code);
       });
     }
-  );
+
+    log_login_attempt(user.UserID, "success", request.ip);
+    return response.json({ UserID: user.UserID, UserType: user.UserType, Email: user.email });
+  });
 });
 
-app.put('/hotel/:id', (req, res) => {
-  const hotelId = req.params.id;
-  const updatedHotelData = req.body;
-  const { name, address, city, country, rating, reviews, price, room, isAvailable } = updatedHotelData;
+app.post("/hotel", (request, response) => {
+  const { name, address, city, country, rating, reviews, price, room, url1, url2, url3, url4, url5 } = request.body;
+  if (!name || !city || !country) {
+    return response.status(400).json({ message: "Name, city and country are required" });
+  }
 
+  const hotel_sql = "INSERT INTO Hotel (name, address, city, country, rating, reviews, price, room) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+  db.query(hotel_sql, [name, address, city, country, rating, reviews, price, room], (error, result) => {
+    if (error) return send_database_error(response, error, "Failed to add hotel");
+
+    const hotel_id = result.insertId;
+    const image_sql = "INSERT INTO Image (HotelID, url1, url2, url3, url4, url5) VALUES (?, ?, ?, ?, ?, ?)";
+    db.query(image_sql, [hotel_id, url1, url2, url3, url4, url5], (image_error) => {
+      if (image_error) console.error("Hotel saved but images failed:", image_error.code);
+      return response.status(201).json({
+        HotelID: hotel_id, name, address, city, country, rating, reviews, price, room, Image: url1,
+      });
+    });
+  });
+});
+
+app.put("/hotel/:id", (request, response) => {
+  const hotel_id = request.params.id;
+  const { name, address, city, country, rating, reviews, price, room, isAvailable } = request.body;
   const sql = `
-      UPDATE hotel
-      SET name = ?,
-          address = ?,
-          city = ?,
-          country = ?,
-          rating = ?,
-          reviews = ?,
-          price = ?,
-          room = ?,
-          isAvailable = ?
-      WHERE HotelID = ?
-  `;
+    UPDATE hotel
+    SET name = ?, address = ?, city = ?, country = ?, rating = ?, reviews = ?, price = ?, room = ?, isAvailable = ?
+    WHERE HotelID = ?`;
 
-  db.query(
-      sql,
-      [name, address, city, country, rating, reviews, price, room, isAvailable, hotelId],
-      (err, result) => {
-          if (err) {
-              console.error('Error updating hotel:', err);
-              res.status(500).json({ message: 'Failed to update hotel in database' });
-              return;
-          }
+  db.query(sql, [name, address, city, country, rating, reviews, price, room, isAvailable ?? 1, hotel_id], (error, result) => {
+    if (error) return send_database_error(response, error, "Failed to update hotel");
+    if (result.affectedRows === 0) return response.status(404).json({ message: "Hotel not found" });
 
-          if (result.affectedRows > 0) {
-              db.query('SELECT * FROM hotel WHERE HotelID = ?', [hotelId], (err, updatedHotel) => {
-                  if (err) {
-                      console.error('Error fetching updated hotel:', err);
-                      res.status(500).json({ message: 'Failed to fetch updated hotel' });
-                      return;
-                  }
-                  res.status(200).json(updatedHotel[0]);
-              });
-          } else {
-              res.status(404).json({ message: 'Hotel not found' });
-          }
+    db.query("SELECT * FROM hotel WHERE HotelID = ?", [hotel_id], (select_error, rows) => {
+      if (select_error) return send_database_error(response, select_error, "Failed to fetch updated hotel");
+      return response.json(rows[0]);
+    });
+  });
+});
+
+app.delete("/hotel/:id", (request, response) => {
+  const hotel_id = request.params.id;
+  db.query("DELETE FROM Image WHERE HotelID = ?", [hotel_id], (image_error) => {
+    if (image_error) return send_database_error(response, image_error, "Failed to delete hotel images");
+
+    db.query("DELETE FROM Hotel WHERE HotelID = ?", [hotel_id], (error, result) => {
+      if (error) return send_database_error(response, error, "Failed to delete hotel");
+      if (result.affectedRows === 0) {
+        return response.status(404).json({ message: `Hotel with ID ${hotel_id} not found` });
       }
-  );
+      return response.json({ message: `Hotel with ID ${hotel_id} deleted` });
+    });
+  });
+});
+
+app.post("/paymentMethod", (request, response) => {
+  const { UserID, HolderName, CardNumber, ExpirationDate, BillingAddress } = request.body;
+  const card_digits = String(CardNumber || "").replace(/\D/g, "");
+  if (!UserID || !HolderName || card_digits.length < 12) {
+    return response.status(400).json({ message: "User, card holder and a valid card number are required" });
+  }
+
+  const sql = "INSERT INTO paymentmethods (UserID, HolderName, CardNumber, ExpirationDate, BillingAddress) VALUES (?, ?, ?, ?, ?)";
+  db.query(sql, [UserID, HolderName, card_digits, ExpirationDate, BillingAddress], (error, result) => {
+    if (error) return send_database_error(response, error, "Failed to add card");
+    return response.status(201).json({
+      PaymentMethodID: result.insertId, UserID, HolderName, CardNumber: card_digits, ExpirationDate, BillingAddress,
+    });
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`API listening on http://localhost:${PORT}`);
 });
