@@ -4,7 +4,7 @@ import React from "react";
 const AddCard: React.FC = () => {
   return (
     <button
-      className="justify-center items-center border-[color:var(--Mint-Green,#8DB1D3)] flex min-w-60 flex-col text-xs font-medium w-[378px] p-4 rounded-2xl border-2 border-dashed hover:bg-slate-50 transition-colors cursor-pointer"
+      className="justify-center items-center border-primary flex min-w-60 flex-col text-xs font-medium w-[378px] p-4 rounded-2xl border-2 border-dashed hover:bg-slate-50 transition-colors cursor-pointer"
       aria-label="Add a new card"
     >
       <img

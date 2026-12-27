@@ -43,13 +43,14 @@ const AccountTabs: React.FC<AccountTabsProps> = ({
     }
   }, [currentTab, isMobile]);
 
+  /** Switches the visible account tab. */
   const handleTabClick = (tab: Tab) => {
     setCurrentTab(tab);
     onTabChange(tab);
   };
 
   return (
-    <nav className="items-center shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white relative flex w-full max-w-[1232px] mx-auto gap-6 text-base text-[#121] font-semibold mt-8 px-6 py-4 rounded-xl max-md:px-5 max-md:flex-col max-md:gap-4">
+    <nav className="items-center shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white relative flex w-full max-w-[1232px] mx-auto gap-6 text-base text-foreground font-semibold mt-8 px-6 py-4 rounded-xl max-md:px-5 max-md:flex-col max-md:gap-4">
       {(["Account", "History", "Payment methods"] as Tab[]).map((tab, index) => (
         <React.Fragment key={tab}>
           {index > 0 && !isMobile && (
@@ -72,14 +73,14 @@ const AccountTabs: React.FC<AccountTabsProps> = ({
       
       {!isMobile && (
         <div
-          className="bg-[#8DB1D3] absolute z-0 h-0 border-[rgba(141,177,211,1)] border-solid border-4 bottom-0"
+          className="bg-primary absolute z-0 h-0 border-primary border-solid border-4 bottom-0"
           style={indicatorStyle}
         />
       )}
       
       {isMobile && (
         <div
-          className={`bg-[#8DB1D3] w-full h-1 border-[rgba(141,177,211,1)] border-solid ${
+          className={`bg-primary w-full h-1 border-primary border-solid ${
             currentTab === "Account" 
               ? "mt-1 mb-3" 
               : "hidden"
@@ -88,11 +89,11 @@ const AccountTabs: React.FC<AccountTabsProps> = ({
       )}
       
       {isMobile && currentTab === "History" && (
-        <div className="bg-[#8DB1D3] w-full h-1 border-[rgba(141,177,211,1)] border-solid mt-1 mb-3" />
+        <div className="bg-primary w-full h-1 border-primary border-solid mt-1 mb-3" />
       )}
       
       {isMobile && currentTab === "Payment methods" && (
-        <div className="bg-[#8DB1D3] w-full h-1 border-[rgba(141,177,211,1)] border-solid mt-1 mb-3" />
+        <div className="bg-primary w-full h-1 border-primary border-solid mt-1 mb-3" />
       )}
     </nav>
   );

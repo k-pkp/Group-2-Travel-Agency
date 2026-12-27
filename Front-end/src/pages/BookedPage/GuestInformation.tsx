@@ -4,6 +4,7 @@ interface TimeInfoProps {
   time: string;
 }
 
+/** Shows one labelled check-in or check-out time. */
 function TimeInfo({ icon, label, time }: TimeInfoProps) {
   return (
     <div className="flex items-center gap-2">
@@ -35,6 +36,7 @@ interface GuestInformationProps {
   barCodeIcon: string;
 }
 
+/** Guest name, room and stay times shown on the booking ticket. */
 export function GuestInformation({
   guestName,
   guestAvatar,
@@ -51,7 +53,7 @@ export function GuestInformation({
 }: GuestInformationProps) {
   return (
     <div className="bg-white flex w-full h-full flex-col justify-between overflow-hidden items-stretch mx-auto max-md:max-w-full">
-      <div className="bg-[#8DB1D3] flex gap-[40px_46px] text-[#121] font-normal p-6 max-md:px-5">
+      <div className="bg-secondary flex gap-[40px_46px] text-foreground font-normal p-6 max-md:px-5">
         <div className="flex min-w-60 w-full items-center gap-[40px_100px] justify-between flex-wrap flex-1 shrink basis-[0%] max-md:max-w-full">
           <div className="self-stretch flex items-center gap-4 text-xl my-auto">
             <img
@@ -66,7 +68,7 @@ export function GuestInformation({
           </div>
         </div>
       </div>
-      <div className="flex w-full gap-8 text-[#121] flex-wrap p-6 max-md:max-w-full max-md:px-5">
+      <div className="flex w-full gap-8 text-foreground flex-wrap p-6 max-md:max-w-full max-md:px-5">
         <TimeInfo
           icon={checkInTimeIcon}
           label="Check-In time"
@@ -80,7 +82,7 @@ export function GuestInformation({
         <TimeInfo icon={roomNumberIcon} label="Room no." time={roomNumber} />
       </div>
       <div className="flex w-[580px] max-w-full gap-5 flex-wrap justify-between p-6">
-        <div className="flex flex-col items-stretch text-[#121] whitespace-nowrap justify-center">
+        <div className="flex flex-col items-stretch text-foreground whitespace-nowrap justify-center">
           <div className="text-[32px] font-semibold">{bookingReference}</div>
           <div className="text-xs font-medium opacity-60 mt-1">
             {bookingCode}
@@ -93,7 +95,7 @@ export function GuestInformation({
               <img
                 key={index}
                 src={barCodeIcon}
-                className="aspect-[0.49] object-contain w-6 fill-[#121] self-stretch shrink-0 my-auto"
+                className="aspect-[0.49] object-contain w-6 fill-foreground self-stretch shrink-0 my-auto"
                 alt="Bar Code"
               />
             ))}

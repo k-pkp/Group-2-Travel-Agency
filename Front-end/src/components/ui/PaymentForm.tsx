@@ -120,7 +120,7 @@ export const PaymentForm = () => {
           </div>
 
           <div className="flex items-center justify-between text-sm font-medium mt-6">
-          <div className="flex items-center gap-2 text-[#121]">
+          <div className="flex items-center gap-2 text-foreground">
             <Checkbox id="check" />
             <label htmlFor="check" className="cursor-pointer">
                 Securely save my information for 1-click checkout

@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import Header from "../Header";
 import SearchForm from "./SearchForm";
@@ -100,8 +101,8 @@ const HotelListing: React.FC = () => {
     const fetchData = async () => {
       try {
         const [hotelsResponse, imagesResponse] = await Promise.all([
-          fetch("http://localhost:8081/hotel"),
-          fetch("http://localhost:8081/image"),
+          fetch(`${API_BASE}/hotel`),
+          fetch(`${API_BASE}/image`),
         ]);
 
         if (!hotelsResponse.ok) {
@@ -159,7 +160,7 @@ const HotelListing: React.FC = () => {
     const storedUserId = localStorage.getItem("userId"); 
     console.log("useEffect (fetch /user) - userId to send:", storedUserId);
     if (storedUserId) {
-      fetch("http://localhost:8081/user", {
+      fetch(`${API_BASE}/user`, {
         method: "GET",
         headers: {
           "user-id": storedUserId,
@@ -221,7 +222,7 @@ const HotelListing: React.FC = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:8081/hotel/${id}`, {
+      const response = await fetch(`${API_BASE}/hotel/${id}`, {
         method: "DELETE",
       });
 
@@ -266,7 +267,7 @@ const HotelListing: React.FC = () => {
           : newHotel.price
       );
 
-      const response = await fetch("http://localhost:8081/hotel", {
+      const response = await fetch(`${API_BASE}/hotel`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -372,7 +373,7 @@ const HotelListing: React.FC = () => {
   useEffect(() => {
     const fetchBookings = async () => {
       try {
-        const response = await fetch("http://localhost:8081/booking");
+        const response = await fetch(`${API_BASE}/booking`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -465,7 +466,7 @@ const HotelListing: React.FC = () => {
      
       const price = parseFloat(String(editHotelData.price));
 
-      const response = await fetch(`http://localhost:8081/hotel/${editingHotelId}`, {
+      const response = await fetch(`${API_BASE}/hotel/${editingHotelId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -541,7 +542,7 @@ const HotelListing: React.FC = () => {
             <div className="flex flex-col max-md:max-w-full">
               <AccommodationTabs hotel={filteredHotels.length} />
               <div className="flex justify-between gap-1 text-sm font-semibold flex-wrap mt-8 max-md:max-w-full">
-                <div className="text-[#112211]">
+                <div className="text-foreground">
                   Showing {filteredHotels.length} of{" "}
                   <span className="text-[rgba(255,134,130,1)]">
                     {filteredHotels.length} places
@@ -555,7 +556,7 @@ const HotelListing: React.FC = () => {
                 {isEditorMode && (
                   <Button
                     onClick={() => setShowAddDialog(true)}
-                    className="flex items-center gap-2 bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer px-4 py-2 rounded-md"
+                    className="flex items-center gap-2 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer px-4 py-2 rounded-md"
                   >
                     <Plus className="h-4 w-4" />
                     Add Hotel
@@ -564,7 +565,7 @@ const HotelListing: React.FC = () => {
                 <div className="fl gap-4 items-center">
                   
 
-                  <div className="flex gap-1 text-[#121] text-right">
+                  <div className="flex gap-1 text-foreground text-right">
                     <div>
                       <span className="font-normal">Sort by</span> Recommended
                     </div>
@@ -576,7 +577,7 @@ const HotelListing: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="text-[#121] mt-8 max-md:max-w-full">
+              <div className="text-foreground mt-8 max-md:max-w-full">
                 {filteredHotels
                   .slice() 
                   .sort((a, b) => a.price - b.price) 
@@ -764,7 +765,7 @@ const HotelListing: React.FC = () => {
                 </Button>
                 <Button
                   type="button"
-                  className="bg-[#8DB1D3] hover:bg-[#7a9ebe]"
+                  className="bg-primary hover:bg-primary/90"
                   onClick={handleAddHotel}
                 >
                   Add Hotel
@@ -878,7 +879,7 @@ const HotelListing: React.FC = () => {
             </Button>
             <Button
   type="button"
-  className="bg-[#8DB1D3] hover:bg-[#7a9ebe]"
+  className="bg-primary hover:bg-primary/90"
   onClick={handleUpdateHotel} // Make sure this is correct
 >
   Update Hotel

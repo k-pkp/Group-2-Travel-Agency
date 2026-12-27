@@ -247,7 +247,7 @@ export function AddCardDialog({ open, onOpenChange, onAddCard }: AddCardDialogPr
           </div>
 
           <Button 
-            className="w-full bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer"
+            className="w-full bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer"
             onClick={handleAddCard}
           >
             Add Card

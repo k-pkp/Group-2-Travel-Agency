@@ -1,56 +1,83 @@
-// UserProfileDropdown.tsx
-"use client";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { LogOut, Search, UserRound } from "lucide-react";
+import Cookies from "js-cookie";
 
-// Define the props for the UserProfileDropdown component
 interface UserProfileDropdownProps {
-  user: any | null; // Adjust type as needed
+  user: { Email?: string; username?: string; UserType?: string } | null;
   onClose: () => void;
 }
 
-const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
-  user,
-  onClose,
-}) => {
-  // Handle the logout functionality
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    window.location.href = "/login"; // Redirect to login after logout
-  };
-
+/** Account menu under the header avatar: profile, browse and log out. */
+function UserProfileDropdown({ user, onClose }: UserProfileDropdownProps) {
   const navigate = useNavigate();
+  const menu_ref = useRef<HTMLDivElement>(null);
 
-    // Handle click on the "Profile" button
-  const handleProfileClick = () => {
+  useEffect(() => {
+    /** Closes the menu on Escape or on a click outside it. */
+    const handle_dismiss = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") onClose();
+        return;
+      }
+      if (menu_ref.current && !menu_ref.current.contains(event.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handle_dismiss);
+    document.addEventListener("keydown", handle_dismiss);
+    return () => {
+      document.removeEventListener("mousedown", handle_dismiss);
+      document.removeEventListener("keydown", handle_dismiss);
+    };
+  }, [onClose]);
+
+  /** Clears the stored session and returns to the login page. */
+  const handle_logout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("userId");
+    Cookies.remove("userId", { path: "/" });
     onClose();
-    navigate("/account"); // Redirect to user profile page (if you have one)
+    navigate("/Login");
   };
+
+  /** Closes the menu and opens another page. */
+  const go_to = (path: string) => {
+    onClose();
+    navigate(path);
+  };
+
+  const item_class =
+    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary";
 
   return (
-    // The dropdown menu container with absolute positioning, styling, and shadow
-    <div className="absolute right-0 mt-2 w-48 bg-white border rounded-md shadow-md z-100">
-      <div className="py-2">
-        {user && (
-          <div className="px-4 py-2 text-sm text-gray-700">
-            Logged in as:{" "}
-            <span className="font-semibold">{user.username || user.email}</span>
-          </div>
-        )}
-        <button
-          onClick={handleProfileClick}
-          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-        >
-          Profile
+    <div
+      ref={menu_ref}
+      role="menu"
+      className="absolute right-0 mt-2 w-64 rounded-xl border border-border bg-white p-2 shadow-xl shadow-slate-900/10"
+    >
+      {user && (
+        <div className="border-b border-border px-3 pb-3 pt-1">
+          <p className="truncate text-sm font-semibold text-foreground">{user.username || user.Email}</p>
+          {user.UserType && <p className="text-xs text-muted-foreground">{user.UserType} account</p>}
+        </div>
+      )}
+      <div className="pt-2">
+        <button role="menuitem" onClick={() => go_to("/Account")} className={item_class}>
+          <UserRound className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          My account
         </button>
-        <button
-          onClick={handleLogout}
-          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-        >
-          Log Out
+        <button role="menuitem" onClick={() => go_to("/search")} className={item_class}>
+          <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          Find stays
+        </button>
+        <button role="menuitem" onClick={handle_logout} className={`${item_class} text-rose-600 hover:bg-rose-50`}>
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          Log out
         </button>
       </div>
     </div>
   );
-};
+}
 
 export default UserProfileDropdown;

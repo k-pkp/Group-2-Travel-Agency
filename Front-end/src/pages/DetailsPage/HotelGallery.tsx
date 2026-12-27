@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -32,7 +33,7 @@ const HotelGallery: React.FC = () => {
   const hotelId = hotelIdParam ? Number(hotelIdParam) : null;
 
   useEffect(() => {
-    fetch("http://localhost:8081/image")
+    fetch(`${API_BASE}/image`)
       .then((res) => res.json())
       .then((json: ImageApiResponse[]) => {
         let mappedImages: Image[] = [];

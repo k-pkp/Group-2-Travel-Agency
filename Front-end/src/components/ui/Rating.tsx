@@ -13,7 +13,7 @@ const Rating: React.FC<RatingProps> = ({ score, text, reviews, className }) => {
   return (
     <div className={`flex items-center gap-1 text-xs ${className}`}>
       <div className="self-stretch whitespace-nowrap w-10 my-auto">
-        <div className="self-stretch rounded border border-[color:var(--Mint-Green,#8DB1D3)] min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid text-center">
+        <div className="self-stretch rounded border border-primary min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid text-center">
           {score.toFixed(1)}
         </div>
       </div>

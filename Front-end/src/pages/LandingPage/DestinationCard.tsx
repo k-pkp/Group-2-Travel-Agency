@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
-
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 
 interface DestinationCardProps {
   city: string;
@@ -8,36 +8,34 @@ interface DestinationCardProps {
   imageUrl: string;
 }
 
-// DestinationCard component definition
-function DestinationCard({
-  city,
-  description,
-  price,
-  imageUrl,
-}: DestinationCardProps) {
-  const navigate = useNavigate();
-  const handleClick = () => {
-    navigate("/search?destination=" + city);
-  };
-
+/** Photo card for one destination that links to its search results. */
+function DestinationCard({ city, description, price, imageUrl }: DestinationCardProps) {
   return (
-    <article
-      className="overflow-hidden relative rounded-xl h-[400px] text-white 2xl:h-[800px] drop-shadow-xl"
-      style={{
-        backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 50%), url(${imageUrl})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
+    <Link
+      to={`/search?destination=${encodeURIComponent(city)}`}
+      className="group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-slate-200 shadow-md ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+      aria-label={`See stays in ${city}, from $${price} per night`}
     >
-      <div className="absolute inset-x-0 bottom-0 p-6">
-        <h3 className="mb-1 text-2xl font-semibold">{city}</h3>
-        <p className="mb-3 text-sm">{description}</p>
-        <p className="mb-4 text-xl font-semibold">$ {price}</p>
-        <button className="px-6 py-3 w-full bg-[#8DB1D3] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] rounded cursor-pointer border-none text-zinc-900" onClick={handleClick}>
-          Book a Hotel
-        </button>
+      <img
+        src={imageUrl}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+        <p className="text-sm font-medium text-sky-200">{description}</p>
+        <h3 className="mt-1 text-2xl font-bold">{city}</h3>
+        <div className="mt-4 flex items-center justify-between">
+          <p className="text-sm text-slate-200">
+            from <span className="text-lg font-semibold text-white">${price}</span> / night
+          </p>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30 backdrop-blur transition group-hover:bg-white group-hover:text-primary">
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </div>
       </div>
-    </article>
+    </Link>
   );
 }
 

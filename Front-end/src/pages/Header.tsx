@@ -1,87 +1,95 @@
-// Header.tsx
-"use client";
-
 import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Hotel, LogIn } from "lucide-react";
 import UserProfileDropdown from "./UserProfileDropdown";
 
- // Define the Header functional component
-function Header() {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState<any | null>(null); // Adjust type as needed
+type StoredUser = {
+  UserID?: number;
+  UserType?: string;
+  Email?: string;
+  username?: string;
+  avatarUrl?: string;
+};
 
-  // useEffect hook to handle side effects (runs on component mount)
+/** Reads the logged-in user saved by the login form, or null when signed out. */
+function read_stored_user(): StoredUser | null {
+  try {
+    const saved = localStorage.getItem("user");
+    return saved ? (JSON.parse(saved) as StoredUser) : null;
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
+}
+
+/** Sticky top bar with the brand, main links and the account button. */
+function Header() {
+  const navigate = useNavigate();
+  const [is_dropdown_open, set_is_dropdown_open] = useState(false);
+  const [user, set_user] = useState<StoredUser | null>(null);
+
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-        setIsLoggedIn(true);
-      } catch (error) {
-        console.error("Error parsing user data from local storage:", error);
-        localStorage.removeItem('user'); // Clear invalid data
-        setIsLoggedIn(false);
-        setUser(null);
-      }
-    } else {
-      setIsLoggedIn(false);
-      setUser(null);
-    }
+    set_user(read_stored_user());
   }, []);
 
-  // Function to toggle the dropdown menu open/close
-  const toggleDropdown = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-  };
+  const display_name = user?.username || user?.Email || "Traveler";
+  const initial = display_name.charAt(0).toUpperCase();
 
   return (
-    <header className="flex justify-between items-center px-10 py-5 max-sm:p-4 bg-white drop-shadow-lg z-50 relative">
-      <nav className="flex gap-5 items-center">
-        <span className="text-base text-zinc-900">Find Stays with</span>
-        <a href="/">
-          <h1 className="text-2xl font-semibold text-zinc-900 text-center">
-            Travelok<span className="text-[#8DB1D3]">è</span>
-          </h1>
-        </a>
-      </nav>
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-white/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex items-center gap-2 rounded-md" aria-label="Travelokè home">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Hotel className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="text-xl font-bold tracking-tight text-foreground">
+            Travelok<span className="text-primary">è</span>
+          </span>
+        </Link>
 
-      <div className="relative">
-        {isLoggedIn ? (
-          // Render the user profile dropdown if the user is logged in
-          <>
-            <button
-              className="w-10 h-10 rounded-full cursor-pointer bg-slate-200 overflow-hidden"
-              onClick={toggleDropdown}
-              aria-expanded={isDropdownOpen}
-              aria-label="User profile menu"
-            >
-              {user?.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={user.username || "User profile"}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="flex items-center justify-center w-full h-full font-semibold text-zinc-900">
-                  {user?.username?.charAt(0)?.toUpperCase() || "U"}
-                </span>
+        <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex" aria-label="Main">
+          <Link to="/search" className="transition-colors hover:text-foreground">Find stays</Link>
+          <a href="/#destinations" className="transition-colors hover:text-foreground">Destinations</a>
+          <a href="/#why-traveloke" className="transition-colors hover:text-foreground">Why us</a>
+          <Link to="/Member" className="transition-colors hover:text-foreground">Team</Link>
+        </nav>
+
+        <div className="relative">
+          {user ? (
+            <>
+              <button
+                className="flex h-10 items-center gap-2 rounded-full border border-border bg-white pl-1 pr-3 text-sm font-medium text-foreground shadow-sm transition hover:shadow-md"
+                onClick={() => set_is_dropdown_open(!is_dropdown_open)}
+                aria-expanded={is_dropdown_open}
+                aria-haspopup="menu"
+                aria-label="Open account menu"
+              >
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                    {initial}
+                  </span>
+                )}
+                <span className="hidden max-w-[10rem] truncate sm:inline">{display_name}</span>
+              </button>
+              {is_dropdown_open && (
+                <UserProfileDropdown user={user} onClose={() => set_is_dropdown_open(false)} />
               )}
+            </>
+          ) : (
+            <button
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+              onClick={() => navigate("/Login")}
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Log in
             </button>
-            {isDropdownOpen && <UserProfileDropdown user={user} onClose={() => setIsDropdownOpen(false)} />}
-          </>
-        ) : (
-          // Render the login button if the user is not logged in
-          <button
-            className="px-4 py-2 rounded-md bg-[#8DB1D3] text-white font-semibold cursor-pointer"
-            onClick={() => window.location.href = "/login"} // Assuming /login is your login route
-          >
-            Log In
-          </button>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );
 }
 
-// Export the Header component for use in other parts of the app
 export default Header;

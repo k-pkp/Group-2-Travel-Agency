@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useEffect, useState } from "react";
 import Header from "../Header";
 import { BookingCard } from "./BookingCard";
@@ -73,8 +74,8 @@ const BookedPage: React.FC = () => {
   useEffect(() => {
      // Fetch hotels and their images concurrently
     Promise.all([
-      fetch("http://localhost:8081/hotel").then((res) => res.json()),
-      fetch("http://localhost:8081/image").then((res) => res.json())
+      fetch(`${API_BASE}/hotel`).then((res) => res.json()),
+      fetch(`${API_BASE}/image`).then((res) => res.json())
     ])
       .then(([hotelsJson, imagesJson]) => {
         const mappedHotels: Hotel[] = hotelsJson.map((item: HotelApiResponse) => {
@@ -111,7 +112,7 @@ const BookedPage: React.FC = () => {
     const storedUserId = localStorage.getItem('userId'); // Get it again right before the fetch
     console.log('useEffect (fetch /user) - userId to send:', storedUserId);
     if (storedUserId) {
-      fetch("http://localhost:8081/user", {
+      fetch(`${API_BASE}/user`, {
         method: 'GET',
         headers: {
           'user-id': storedUserId,
@@ -152,7 +153,7 @@ const BookedPage: React.FC = () => {
     <div className="bg-[rgba(250,251,252,1)] flex flex-col overflow-hidden items-stretch">
       <Header />
       <main className="self-center flex w-full max-w-[1232px] flex-col items-stretch mt-12 max-md:max-w-full max-md:mt-10">
-        <div className="flex gap-2 text-sm text-[#FF8682] font-medium">
+        <div className="flex gap-2 text-sm text-rose-600 font-medium">
           <Link to={`../search?destination=${selectedHotel?.country}`} className="hover:underline">
             {selectedHotel?.country}
           </Link>
@@ -169,10 +170,10 @@ const BookedPage: React.FC = () => {
             alt="Breadcrumb separator"
             className="aspect-[1] object-contain w-4 shrink-0"
           />
-          <div className="text-[#121] opacity-75">{selectedHotel?.name}</div>
+          <div className="text-foreground opacity-75">{selectedHotel?.name}</div>
         </div>
 
-        <div className="flex flex-col items-stretch text-[#121] my-16 max-md:max-w-full max-md:mt-10">
+        <div className="flex flex-col items-stretch text-foreground my-16 max-md:max-w-full max-md:mt-10">
         <div className="container mx-auto px-4 py-8">
       <HotelBookingHeader
         hotelName={selectedHotel?.name}

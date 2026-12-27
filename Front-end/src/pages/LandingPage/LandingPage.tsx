@@ -1,25 +1,23 @@
 import Header from "../Header";
 import HeroSection from "./HeroSection";
 import DestinationsSection from "./DestinationsSection";
+import FeaturedStays from "./FeaturedStays";
+import WhyTraveloke from "./WhyTraveloke";
 import Footer from "../Footer";
 
-function LandingPage() { // Define the functional component `LandingPage`.
+/** Home page: hero search, destinations, top-rated hotels and selling points. */
+function LandingPage() {
   return (
-    <main className="mx-auto my-0 max-w-full font-['Inter']">
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
-      <link
-        href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.30.0/tabler-icons.min.css"
-        rel="stylesheet"
-      />
-
+    <div className="min-h-screen bg-background">
       <Header />
-      <HeroSection/>
-      <DestinationsSection />
+      <main>
+        <HeroSection />
+        <DestinationsSection />
+        <FeaturedStays />
+        <WhyTraveloke />
+      </main>
       <Footer />
-    </main>
+    </div>
   );
 }
 

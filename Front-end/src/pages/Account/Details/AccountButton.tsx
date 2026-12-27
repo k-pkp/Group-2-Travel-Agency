@@ -17,7 +17,7 @@ const AccountButton: React.FC<AccountButtonProps> = ({
 }) => {
   return (
     <button
-      className={`justify-center items-center rounded border border-[color:var(--Mint-Green,#8DB1D3)] flex min-h-12 w-full gap-1 p-4 border-solid ${className} cursor-pointer hover:bg-[color:var(--Mint-Green,#8DB1D3)] hover:bg-opacity-10 active:bg-[color:var(--Mint-Green,#8DB1D3)] active:bg-opacity-20`}
+      className={`justify-center items-center rounded border border-primary flex min-h-12 w-full gap-1 p-4 border-solid ${className} cursor-pointer hover:bg-[color:var(--Mint-Green,#8DB1D3)] hover:bg-opacity-10 active:bg-[color:var(--Mint-Green,#8DB1D3)] active:bg-opacity-20`}
       onClick={onClick}
     >
       <img

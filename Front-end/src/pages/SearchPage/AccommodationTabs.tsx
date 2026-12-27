@@ -31,7 +31,7 @@ const AccommodationTabs: React.FC<hotelLeft> = (
   ];
 
   return (
-    <div className="items-center self-stretch shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white relative flex w-full gap-6 text-[#121] px-6 py-4 rounded-xl max-md:max-w-full max-md:px-5">
+    <div className="items-center self-stretch shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white relative flex w-full gap-6 text-foreground px-6 py-4 rounded-xl max-md:max-w-full max-md:px-5">
       {tabs.map((tab, index) => (
         <React.Fragment key={tab.name}>
           <div
@@ -53,7 +53,7 @@ const AccommodationTabs: React.FC<hotelLeft> = (
       ))}
 
       <div
-        className="bg-[#8DB1D3] absolute z-0 min-w-60 w-[248px] shrink-0 h-0 border-[rgba(141,177,211,1)] border-solid border-4 left-[18px] bottom-0"
+        className="bg-primary absolute z-0 min-w-60 w-[248px] shrink-0 h-0 border-primary border-solid border-4 left-[18px] bottom-0"
         style={{
           left:
             activeTab === "Hotels"

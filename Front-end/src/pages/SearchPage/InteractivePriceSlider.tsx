@@ -58,22 +58,22 @@ const InteractivePriceSlider = () => {
     <div className="w-full mt-4">
       <div ref={sliderRef} className="relative h-8">
         
-        <div className="absolute top-1/2 left-0 w-full h-0.5 bg-[#121]" />
+        <div className="absolute top-1/2 left-0 w-full h-0.5 bg-foreground" />
        
         <div
-          className="absolute top-0 w-6 h-6 bg-[#8DB1D3] rounded-full cursor-pointer"
+          className="absolute top-0 w-6 h-6 bg-primary rounded-full cursor-pointer"
           style={{ left: minPos - 3 }}
           onMouseDown={startDrag('min')}
         />
         
         <div
-          className="absolute top-0 w-6 h-6 bg-[#8DB1D3] rounded-full cursor-pointer"
+          className="absolute top-0 w-6 h-6 bg-primary rounded-full cursor-pointer"
           style={{ left: maxPos - 3 }}
           onMouseDown={startDrag('max')}
         />
       </div>
       
-      <div className="flex justify-between text-xs text-[#121] font-medium whitespace-nowrap mt-2">
+      <div className="flex justify-between text-xs text-foreground font-medium whitespace-nowrap mt-2">
         <div>${minValue}</div>
         <div>${maxValue}</div>
       </div>

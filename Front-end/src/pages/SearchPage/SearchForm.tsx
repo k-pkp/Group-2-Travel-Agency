@@ -58,7 +58,7 @@ const SearchForm: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="self-stretch relative flex min-w-60 min-h-10 flex-col text-[#1C1B1F] font-normal justify-center flex-1 shrink basis-[0%] my-auto">
+              <div className="self-stretch relative flex min-w-60 min-h-10 flex-col text-foreground font-normal justify-center flex-1 shrink basis-[0%] my-auto">
                 <Input 
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
@@ -80,10 +80,10 @@ const SearchForm: React.FC = () => {
               <div className="rounded bg-white border w-full border-[rgba(121,116,126,1)] border-solid cursor-pointer">
                 <div className="flex w-full items-center pl-4 py-1 rounded-[4px_4px_0px_0px]">
                   <div className="self-stretch relative flex min-h-10 flex-col font-normal justify-center flex-1 shrink basis-6 my-auto">
-                    <div className="self-stretch z-0 text-base text-[#1C1B1F]">
+                    <div className="self-stretch z-0 text-base text-foreground">
                       {checkInDate ? format(checkInDate, "EEE MM/dd") : "Select date"}
                     </div>
-                    <div className="self-stretch bg-white absolute z-0 text-sm text-[#121] px-1 -left-1 -top-4">
+                    <div className="self-stretch bg-white absolute z-0 text-sm text-foreground px-1 -left-1 -top-4">
                       Check In
                     </div>
                   </div>
@@ -112,10 +112,10 @@ const SearchForm: React.FC = () => {
               <div className="rounded bg-white border w-full border-[rgba(121,116,126,1)] border-solid cursor-pointer">
                 <div className="flex w-full items-center pl-4 py-1 rounded-[4px_4px_0px_0px]">
                   <div className="self-stretch relative flex min-h-10 flex-col font-normal justify-center flex-1 shrink basis-6 my-auto">
-                    <div className="self-stretch z-0 text-base text-[#1C1B1F]">
+                    <div className="self-stretch z-0 text-base text-foreground">
                       {checkOutDate ? format(checkOutDate, "EEE MM/dd") : "Select date"}
                     </div>
-                    <div className="self-stretch bg-white absolute z-0 text-sm text-[#121] px-1 -left-1 -top-4">
+                    <div className="self-stretch bg-white absolute z-0 text-sm text-foreground px-1 -left-1 -top-4">
                       Check Out
                     </div>
                   </div>
@@ -154,7 +154,7 @@ const SearchForm: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="self-stretch relative flex min-h-10 flex-col text-[#1C1B1F] font-normal justify-center flex-1 shrink basis-6 my-auto">
+                  <div className="self-stretch relative flex min-h-10 flex-col text-foreground font-normal justify-center flex-1 shrink basis-6 my-auto">
                     <div className="self-stretch z-0 text-base">
                       {roomCount} room, {guestCount} guests
                     </div>
@@ -179,7 +179,7 @@ const SearchForm: React.FC = () => {
                   <div className="flex items-center gap-4">
                     <button 
                       onClick={decrementRoomCount}
-                      className="flex items-center justify-center h-8 w-8 rounded-full border border-[#8DB1D3] cursor-pointer hover:bg-[#8DB1D3]"
+                      className="flex items-center justify-center h-8 w-8 rounded-full border border-primary cursor-pointer hover:bg-primary/10"
                       disabled={roomCount <= 1}
                     >
                       <Minus className="h-4 w-4" />
@@ -187,7 +187,7 @@ const SearchForm: React.FC = () => {
                     <span className="w-6 text-center">{roomCount}</span>
                     <button 
                       onClick={incrementRoomCount}
-                      className="flex items-center justify-center h-8 w-8 rounded-full border border-[#8DB1D3] cursor-pointer hover:bg-[#8DB1D3]"
+                      className="flex items-center justify-center h-8 w-8 rounded-full border border-primary cursor-pointer hover:bg-primary/10"
                       disabled={roomCount >= 10}
                     >
                       <Plus className="h-4 w-4" />
@@ -200,7 +200,7 @@ const SearchForm: React.FC = () => {
                   <div className="flex items-center gap-4">
                     <button 
                       onClick={decrementGuestCount}
-                      className="flex items-center justify-center h-8 w-8 rounded-full border border-[#8DB1D3] cursor-pointer hover:bg-[#8DB1D3]"
+                      className="flex items-center justify-center h-8 w-8 rounded-full border border-primary cursor-pointer hover:bg-primary/10"
                       disabled={guestCount <= 1}
                     >
                       <Minus className="h-4 w-4" />
@@ -208,7 +208,7 @@ const SearchForm: React.FC = () => {
                     <span className="w-6 text-center">{guestCount}</span>
                     <button 
                       onClick={incrementGuestCount}
-                      className="flex items-center justify-center h-8 w-8 rounded-full border border-[#8DB1D3] cursor-pointer hover:bg-[#8DB1D3]"
+                      className="flex items-center justify-center h-8 w-8 rounded-full border border-primary cursor-pointer hover:bg-primary/10"
                       disabled={guestCount >= 20}
                     >
                       <Plus className="h-4 w-4" />
@@ -222,7 +222,7 @@ const SearchForm: React.FC = () => {
 
         {/* Search Button */}
         <div className="self-stretch grow shrink w-[45px]">
-          <button className="justify-center items-center rounded flex w-14 gap-1 flex-1 h-14 px-4 z-100 bg-[#8DB1D3] text-[#112211] transition duration-500 hover:bg-[#6c9bc7] hover:text-[#112211] cursor-pointer"
+          <button className="justify-center items-center rounded flex w-14 gap-1 flex-1 h-14 px-4 z-100 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer"
           onClick={() => handleOnclick(`/search?destination=${destination}&checkIn=${checkInDate?.toISOString()}&checkOut=${checkOutDate?.toISOString()}&rooms=${roomCount}&guests=${guestCount}`)}>
             <img
               src="https://cdn.builder.io/api/v1/image/assets/TEMP/53d54d203c8d0ab2b7f5fb382c95c149f2a304c5?placeholderIfAbsent=true"

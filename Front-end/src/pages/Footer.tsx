@@ -1,90 +1,116 @@
-// Define the Footer functional component
+import { Link } from "react-router-dom";
+import { Facebook, Hotel, Instagram, Twitter, Youtube } from "lucide-react";
+
+type FooterColumnProps = {
+  title: string;
+  links: { label: string; to: string }[];
+};
+
+const footer_columns: FooterColumnProps[] = [
+  {
+    title: "Destinations",
+    links: [
+      { label: "Bangkok", to: "/search?destination=Bangkok" },
+      { label: "Phuket", to: "/search?destination=Phuket" },
+      { label: "Kyoto", to: "/search?destination=Kyoto" },
+      { label: "Bali", to: "/search?destination=Bali" },
+    ],
+  },
+  {
+    title: "Explore",
+    links: [
+      { label: "All stays", to: "/search" },
+      { label: "Top-rated hotels", to: "/search" },
+      { label: "Beach resorts", to: "/search" },
+      { label: "City breaks", to: "/search" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Log in", to: "/Login" },
+      { label: "My bookings", to: "/Account" },
+      { label: "Payment methods", to: "/Account" },
+    ],
+  },
+  {
+    title: "About",
+    links: [
+      { label: "Meet the team", to: "/Member" },
+      { label: "Why Travelokè", to: "/#why-traveloke" },
+    ],
+  },
+];
+
+const social_links = [
+  { label: "Facebook", icon: Facebook },
+  { label: "Twitter", icon: Twitter },
+  { label: "Instagram", icon: Instagram },
+  { label: "YouTube", icon: Youtube },
+];
+
+/** One titled list of footer links. */
+function FooterColumn({ title, links }: FooterColumnProps) {
+  return (
+    <div>
+      <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">{title}</h3>
+      <ul className="flex flex-col gap-3">
+        {links.map((link) => (
+          <li key={link.label}>
+            <Link to={link.to} className="text-sm text-slate-300 transition-colors hover:text-white">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Site-wide footer with brand blurb, link columns and social icons. */
 function Footer() {
   return (
-    <footer className="p-10 bg-[#8DB1D3]">
-      <div className="mx-auto my-0 max-w-[1200px]">
-        <h2 className="mb-6 text-2xl font-semibold text-zinc-900">Travelok<span className="text-white">è</span></h2>
-
-        <div className="flex gap-4 mb-10">
-          <a href="#" aria-label="Facebook">
-            <i className="ti ti-brand-facebook text-2xl cursor-pointer text-zinc-900 hover:text-zinc-700" />
-          </a>
-          <a href="#" aria-label="Twitter">
-            <i className="ti ti-brand-twitter text-2xl cursor-pointer text-zinc-900 hover:text-zinc-700" />
-          </a>
-          <a href="#" aria-label="Instagram">
-            <i className="ti ti-brand-instagram text-2xl cursor-pointer text-zinc-900 hover:text-zinc-700" />
-          </a>
-          <a href="#" aria-label="YouTube">
-            <i className="ti ti-brand-youtube text-2xl cursor-pointer text-zinc-900 hover:text-zinc-700" />
-          </a>
+    <footer className="bg-brand-deep text-slate-300">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+          <div>
+            <Link to="/" className="flex items-center gap-2" aria-label="Travelokè home">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white">
+                <Hotel className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="text-xl font-bold tracking-tight text-white">
+                Travelok<span className="text-sky-300">è</span>
+              </span>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed">
+              Hand-picked hotels across Asia and Europe, transparent prices, and booking in a few taps.
+            </p>
+            <div className="mt-6 flex gap-3">
+              {social_links.map(({ label, icon: Icon }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
+            {footer_columns.map((column) => (
+              <FooterColumn key={column.title} {...column} />
+            ))}
+          </div>
         </div>
-
-        <div className="grid gap-10 grid-cols-[repeat(5,1fr)] max-md:grid-cols-[repeat(3,1fr)] max-sm:grid-cols-[1fr]">
-          <FooterColumn
-            title="Our Destinations"
-            links={["Canada", "Alaska", "France", "Iceland"]}
-          />
-
-          <FooterColumn
-            title="Our Activities"
-            links={[
-              "Northern Lights",
-              "Cruising & sailing",
-              "Multi-activities",
-              "Kayaking",
-            ]}
-          />
-
-          <FooterColumn
-            title="Travel Blogs"
-            links={[
-              "Bali Travel Guide",
-              "Sri Lanka Travel Guide",
-              "Peru Travel Guide",
-              "Bali Travel Guide",
-            ]}
-          />
-
-          <FooterColumn
-            title="About Us"
-            links={["Our Story", "Work with us"]}
-          />
-
-          <FooterColumn
-            title="Contact Us"
-            links={["Our Story", "Work with us"]}
-          />
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} Travelokè. ITCS223 course project.</p>
+          <p>Photos from Unsplash.</p>
         </div>
       </div>
     </footer>
   );
 }
 
- // Define the type for FooterColumn props
-interface FooterColumnProps {
-  title: string;
-  links: string[];
-}
-// Define the FooterColumn functional component
-function FooterColumn({ title, links }: FooterColumnProps) {
-  return (
-    <div>
-      <a href='/member'><h3 className="mb-4 font-semibold text-zinc-900">{title}</h3></a>
-      <nav className="flex flex-col gap-3">
-        {links.map((link, index) => (
-          <a
-            key={index}
-            href="#"
-            className="cursor-pointer text-zinc-900 hover:underline"
-          >
-            {link}
-          </a>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-// Export the Footer component for use in other parts of the application
 export default Footer;

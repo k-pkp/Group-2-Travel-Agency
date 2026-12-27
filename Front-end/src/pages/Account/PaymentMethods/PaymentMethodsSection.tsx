@@ -38,7 +38,7 @@ const PaymentMethodsSection = () => {
         Payment methods
       </h2>
 
-      <div className="items-stretch shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white min-h-[260px] w-full gap-6 text-[#121] flex-wrap grid grid-cols-3 mt-4 p-6 rounded-3xl max-md:max-w-full max-md:px-5">
+      <div className="items-stretch shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white min-h-[260px] w-full gap-6 text-foreground flex-wrap grid grid-cols-3 mt-4 p-6 rounded-3xl max-md:max-w-full max-md:px-5">
         {cards.map((card) => (
           <PaymentCard
             key={card.id}

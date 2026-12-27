@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff } from "lucide-react";
 import { Divider } from "./Divider";
@@ -26,7 +27,7 @@ export const LoginForm: React.FC = () => {
 
   const handleLogin = async () => {
     try {
-      const response = await fetch("http://localhost:8081/login", {
+      const response = await fetch(`${API_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -90,7 +91,7 @@ export const LoginForm: React.FC = () => {
       {/* Use handleSubmit from react-hook-form */}
       <div className="w-full font-normal">
         <h1 className="text-black text-[40px]">Login</h1>
-        <p className="text-[#121] text-base opacity-75 mt-4">
+        <p className="text-foreground text-base opacity-75 mt-4">
           Login to access your Travelokè account
         </p>
       </div>
@@ -132,13 +133,13 @@ export const LoginForm: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between text-sm font-medium mt-6">
-          <div className="flex items-center gap-2 text-[#121]">
+          <div className="flex items-center gap-2 text-foreground">
             <Checkbox id="remember" />
             <label htmlFor="remember" className="cursor-pointer">
               Remember me
             </label>
           </div>
-          <button type="button" className="text-[#FF8682]">
+          <button type="button" className="text-rose-600">
             Forgot Password
           </button>
         </div>
@@ -146,16 +147,16 @@ export const LoginForm: React.FC = () => {
         <div className="flex w-full flex-col items-stretch text-sm mt-10">
           <Button
             type="submit"
-            className="w-full bg-[#8DB1D3] hover:bg-[#7a9ebf] text-white font-semibold py-6"
+            className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-6"
           >
             Login
           </Button>
 
-          <p className="text-[#112211] text-center font-medium mt-4">
+          <p className="text-foreground text-center font-medium mt-4">
             Don't have an account?{" "}
             <button
               type="button"
-              className="font-semibold text-[#FF8682] hover:underline"
+              className="font-semibold text-rose-600 hover:underline"
             >
               Sign up
             </button>
