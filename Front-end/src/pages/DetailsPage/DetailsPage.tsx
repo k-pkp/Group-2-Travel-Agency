@@ -9,6 +9,7 @@ import LocationMap from "./LocationMap";
 import Amenities from "./Amenities";
 import Footer from "../Footer";
 import { Link, useLocation } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 
 // Define the structure of the Hotel object
 interface Hotel {
@@ -54,6 +55,7 @@ const DetailsPage: React.FC = () => {
   const checkIn = queryParams.get("checkInDate");
   const checkOut = queryParams.get("checkOutDate");
   const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     
@@ -88,41 +90,47 @@ const DetailsPage: React.FC = () => {
           : null;
         setSelectedHotel(hotelMatch || null);
       })
-      .catch((error) => console.error("Error fetching hotels and images:", error));
+      .catch((error) => console.error("Error fetching hotels and images:", error))
+      .finally(() => setIsLoading(false));
   }, [hotelIdParam]);
 
   if (!selectedHotel) {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <p>Loading hotel details...</p>
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-32 text-center">
+          {isLoading ? (
+            <p className="text-muted-foreground" role="status">Loading hotel details…</p>
+          ) : (
+            <>
+              <h1 className="text-2xl font-bold text-foreground">Hotel not found</h1>
+              <p className="mt-2 text-muted-foreground">It may have been removed. Try searching again.</p>
+              <Link to="/search" className="mt-6 inline-flex h-11 items-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                Browse stays
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     );
   }
 
 
   return (
-    <div className="bg-[rgba(250,251,252,1)] flex flex-col overflow-hidden items-stretch">
+    <div className="min-h-screen bg-background">
       <Header />
-      <main className="self-center flex w-full max-w-[1232px] flex-col items-stretch mt-12 max-md:max-w-full max-md:mt-10">
-        <div className="flex gap-2 text-sm text-rose-600 font-medium">
-          <Link to={`../search?destination=${selectedHotel.country}`} className="hover:underline">
+      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <Link to={`/search?destination=${encodeURIComponent(selectedHotel.country)}`} className="hover:text-primary">
             {selectedHotel.country}
           </Link>
-          <img
-            src="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/63b09d35434d948060476a9a28c1f7fcec11de2a?placeholderIfAbsent=true"
-            alt="Breadcrumb separator"
-            className="aspect-[1] object-contain w-4 shrink-0"
-          />
-          <Link to={`../search?destination=${selectedHotel.city}`} className="hover:underline">
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          <Link to={`/search?destination=${encodeURIComponent(selectedHotel.city)}`} className="hover:text-primary">
             {selectedHotel.city}
           </Link>
-          <img
-            src="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/63b09d35434d948060476a9a28c1f7fcec11de2a?placeholderIfAbsent=true"
-            alt="Breadcrumb separator"
-            className="aspect-[1] object-contain w-4 shrink-0"
-          />
-          <div className="text-foreground opacity-75">{selectedHotel.name}</div>
-        </div>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          <span className="font-medium text-foreground" aria-current="page">{selectedHotel.name}</span>
+        </nav>
 
         <HotelDetails
           id={selectedHotel.id}
@@ -132,38 +140,27 @@ const DetailsPage: React.FC = () => {
           rating={selectedHotel.rating}
           reviews={selectedHotel.reviews}
           checkInDate={checkIn || ""}
-          checkOutDate={checkOut || ""} // Pass the check-out date as well
+          checkOutDate={checkOut || ""}
         />
 
         <HotelGallery />
 
-        <div className="flex flex-col items-stretch text-foreground mt-16 max-md:max-w-full max-md:mt-10">
-          <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full" />
-
+        <div className="divide-y divide-border">
           <HotelOverview
-            description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+            description={`${selectedHotel.name} sits in the heart of ${selectedHotel.city}, a short walk from local markets, cafés and transport links. Rooms are bright and quiet, with fast Wi-Fi and comfortable beds, and the team at the front desk can arrange airport transfers, tours and restaurant bookings around the clock.`}
             rating={selectedHotel.rating}
             reviews={selectedHotel.reviews}
           />
-
-          <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-16 max-md:mt-10" />
-
           <AvailableRooms
-          id={selectedHotel.id}
-          image={selectedHotel.image}
-          name={selectedHotel.name}
-          price={selectedHotel.price}
-          checkInDate={checkIn || ""}
-          checkOutDate={checkOut || ""} // Pass the check-out date as well
+            id={selectedHotel.id}
+            image={selectedHotel.image}
+            name={selectedHotel.name}
+            price={selectedHotel.price}
+            checkInDate={checkIn || ""}
+            checkOutDate={checkOut || ""}
           />
-
           <LocationMap name={selectedHotel.name} address={selectedHotel.address} />
-
-          <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-16 max-md:mt-10" />
-
           <Amenities />
-
-          <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-16 max-md:mt-10" />
         </div>
       </main>
       <Footer />

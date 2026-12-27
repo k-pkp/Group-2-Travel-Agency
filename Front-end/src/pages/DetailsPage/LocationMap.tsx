@@ -1,90 +1,48 @@
-import React from "react";
-import MapContainer from "./MapContainer";
-import { useState } from "react";
+import { ExternalLink, MapPin } from "lucide-react";
 
-// Define the interface for the props that will be passed into the LocationMap component
 interface LocationMapProps {
   name: string;
   address: string;
-  lat?: number;
-  lng?: number;
 }
 
-
-
-// Define the LocationMap functional component
-const LocationMap: React.FC<LocationMapProps> = ({ 
-  address,
-  lat = 13.7896878,
-  lng = 100.3263603,
-  name = "Faculty of Information And Communication Technology, Mahidol University",
- }) => 
-  {
-    const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number } | null>(null);
-
-    
-    const onMapLoad = (map: google.maps.Map) => {
-      const geocoder = new google.maps.Geocoder();
-  
-      geocoder.geocode({ address: name }, (results, status) => {
-        if (status === google.maps.GeocoderStatus.OK && results && results[0]) {
-          const location = results[0].geometry.location;
-          const coords = { lat: location.lat(), lng: location.lng() };
-          setMarkerPosition(coords);
-  
-         
-          map.setCenter(coords);
-        } else {
-          geocoder.geocode({ address: address }, (results, status) => {
-            if (status === google.maps.GeocoderStatus.OK && results && results[0]) {
-              const location = results[0].geometry.location;
-              const coords = { lat: location.lat(), lng: location.lng() };
-              setMarkerPosition(coords);
-      
-              map.setCenter(coords);
-            }
-          });
-          setMarkerPosition({ lat, lng });
-          console.error('Geocode error:', status);
-        }
-      });
-    };
-
-    // Function to open the location in Google Maps when the button is click
-    const handleClickViewMaps = () => {
-      window.open(`https://www.google.com/maps/search/?api=1&query=${markerPosition?.lat},${markerPosition?.lng}`, '_blank');
-    }
+/**
+ * Embedded map for the hotel. Uses Google's public embed URL, which needs no
+ * API key, so nothing secret has to live in the frontend bundle.
+ */
+function LocationMap({ name, address }: LocationMapProps) {
+  const query = encodeURIComponent(`${name}, ${address}`);
+  const embed_url = `https://www.google.com/maps?q=${query}&z=15&output=embed`;
+  const open_url = `https://www.google.com/maps/search/?api=1&query=${query}`;
 
   return (
-    <div className="w-full mt-16 max-md:max-w-full max-md:mt-10">
-      <div className="flex w-full items-center gap-[40px_100px] justify-between flex-wrap max-md:max-w-full">
-        <h2 className="text-xl font-normal self-stretch my-auto">
-          Location/Map
-        </h2>
-        <div className="self-stretch text-sm font-semibold w-[189px] my-auto">
-          <button className="self-stretch rounded min-h-12 w-full gap-1 p-4 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer"
-            onClick={handleClickViewMaps}
-          >
-            View on google maps
-          </button>
-        </div>
+    <section className="py-10" aria-labelledby="location-heading">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="location-heading" className="text-xl font-bold text-foreground">Location</h2>
+        <a
+          href={open_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-white px-4 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary"
+        >
+          Open in Google Maps
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+        </a>
       </div>
-      <div className="flex w-full flex-col items-stretch text-sm font-medium mt-8 max-md:max-w-full">
-          <MapContainer 
-            markerPosition={markerPosition}
-            onMapLoad={onMapLoad}
-          />
-        <div className="flex gap-0.5 mt-2">
-          <img
-            src="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/78984070a83bb4fbb317bf80ce1ffb429d842d16?placeholderIfAbsent=true"
-            alt="Location pin"
-            className="aspect-[1] object-contain w-[18px] shrink-0"
-          />
-          <div className="opacity-75">{address}</div>
-        </div>
+      <div className="mt-5 overflow-hidden rounded-2xl ring-1 ring-slate-900/5">
+        <iframe
+          title={`Map showing ${name}`}
+          src={embed_url}
+          className="h-[360px] w-full border-0"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
       </div>
-    </div>
+      <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
+        <MapPin className="h-4 w-4" aria-hidden="true" />
+        {address}
+      </p>
+    </section>
   );
-};
+}
 
 export default LocationMap;

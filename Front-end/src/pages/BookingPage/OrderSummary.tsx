@@ -1,3 +1,4 @@
+import { ratingLabel } from "@/lib/rating";
 import { Button } from "@/components/ui/button";
 
 interface PriceDetail {
@@ -29,26 +30,24 @@ export function OrderSummary({
 }: OrderSummaryProps) {
   return (
     <div className="relative item-center shadow-[0px_4px_16px_0px_rgba(17,34,17,0.05)] bg-white min-w-60 overflow-hidden text-foreground flex-1 shrink basis-[0%] p-6 rounded-xl max-md:max-w-full max-md:px-5 flex flex-col">
-      <div className="flex w-full items-stretch gap-6">
+      <div className="flex w-full items-center gap-4">
         <img
           src={hotelImage}
           alt={hotelName}
-          className="aspect-[1.01] object-contain w-[121px] min-h-[120px] shrink-0 my-auto rounded-xl"
+          className="h-24 w-24 shrink-0 rounded-xl object-cover"
         />
-        <div className="flex min-w-60 flex-col items-stretch justify-center w-[257px]">
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
           <div className="w-full">
             <div className="text-base font-medium opacity-75">{hotelName}</div>
-            <div className="text-xl font-semibold mt-1">{roomType}</div>
+            <div className="text-lg font-semibold leading-snug mt-1">{roomType}</div>
           </div>
           <div className="flex w-full items-center gap-2 text-xs font-medium mt-4">
-            <div className="self-stretch whitespace-nowrap w-10 my-auto">
-              <div className="self-stretch rounded border border-primary min-h-8 w-full gap-1 px-[11px] py-[9px] border-solid">
-                {rating}
-              </div>
-            </div>
-            <div className="self-stretch my-auto">
-              <span className="font-bold">Very Good</span> {reviews} reviews
-            </div>
+            <span className="rounded-md bg-primary px-2 py-1 text-sm font-bold text-primary-foreground">
+              {Number(rating).toFixed(1)}
+            </span>
+            <span className="text-sm">
+              <span className="font-bold">{ratingLabel(Number(rating))}</span> · {reviews} reviews
+            </span>
           </div>
         </div>
       </div>

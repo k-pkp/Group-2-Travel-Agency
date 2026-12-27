@@ -36,7 +36,7 @@ export function HotelBookingHeader({
         </div>
       </div>
       <div className="self-stretch flex flex-col my-auto">
-        <div className="text-rose-600 text-right text-[32px] font-bold">
+        <div className="text-foreground text-right text-[32px] font-bold">
           {price}
         </div>
         <div className="flex gap-[15px] mt-4">

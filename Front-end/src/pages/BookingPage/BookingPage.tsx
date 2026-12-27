@@ -108,7 +108,7 @@ const BookingPage: React.FC = () => {
     <div className="bg-[rgba(250,251,252,1)] flex flex-col overflow-hidden items-stretch">
       <Header />
       <main className="self-center flex w-full max-w-[1232px] flex-col items-stretch mt-12 max-md:max-w-full max-md:mt-10">
-        <div className="flex gap-2 text-sm text-rose-600 font-medium">
+        <div className="flex gap-2 text-sm text-muted-foreground font-medium">
           <Link to={`../search?destination=${selectedHotel.country}`} className="hover:underline">
             {selectedHotel.country}
           </Link>

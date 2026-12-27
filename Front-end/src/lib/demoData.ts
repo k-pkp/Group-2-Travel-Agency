@@ -116,7 +116,7 @@ const gallery: Record<number, string[]> = {
   2: [photo.boutique, photo.modern_room, photo.twin_room, photo.bathroom, photo.dining],
   3: [photo.pool_resort, photo.beach_villa, photo.king_room, photo.terrace, photo.palms],
   4: [photo.garden, photo.cozy_room, photo.bedroom, photo.dining, photo.terrace],
-  5: [photo.hillside, photo.cozy_room, photo.garden, photo.bathroom, photo.suite],
+  5: [photo.cozy_room, photo.garden, photo.bedroom, photo.bathroom, photo.suite],
   6: [photo.skyline, photo.modern_room, photo.loft, photo.city_view, photo.bathroom],
   7: [photo.facade, photo.suite, photo.bedroom, photo.dining, photo.bathroom],
   8: [photo.city_view, photo.loft, photo.twin_room, photo.lobby, photo.bathroom],

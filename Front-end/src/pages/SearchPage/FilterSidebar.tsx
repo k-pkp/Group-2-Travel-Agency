@@ -63,7 +63,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       <div className="text-foreground text-xl font-semibold">Filters</div>
 
       {/* Price Filter */}
-      <div className="w-full max-w-[343px] mt-8">
+      <div className="w-full mt-8">
         <div className="flex w-full gap-[40px_100px] text-base text-foreground font-semibold whitespace-nowrap justify-between">
           <div>Price</div>
           <button onClick={() => setPriceExpanded(!priceExpanded)}>
@@ -98,8 +98,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       </div>
 
       {/* You can leave the rest of the filters (Rating, Freebies, Amenities) unchanged */}
-      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px max-w-full w-[343px] mt-8" />
-      <div className="w-full max-w-[343px] text-foreground whitespace-nowrap mt-8">
+      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-8" />
+      <div className="w-full text-foreground whitespace-nowrap mt-8">
         <div className="flex w-full gap-[40px_100px] text-base font-semibold justify-between">
           <div>Rating</div>
           <button onClick={() => setRatingExpanded(!ratingExpanded)}>
@@ -115,24 +115,30 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           </button>
         </div>
         {ratingExpanded && (
-          <div className="flex w-full gap-4 text-xs font-medium mt-4">
-            {["0+", "1+", "2+", "3+", "4+"].map((ratingLabel) => (
-              <div key={ratingLabel} className="w-10">
+          <div className="mt-4 grid grid-cols-5 gap-2 text-sm font-semibold" role="radiogroup" aria-label="Minimum rating">
+            {["0+", "1+", "2+", "3+", "4+"].map((ratingLabel) => {
+              const is_selected = rate === parseInt(ratingLabel);
+              return (
                 <button
-                  className={`w-full rounded border border-primary min-h-8 px-3 py-[9px] ${
-                    // Highlight if the current rate equals the parsed rating value.
-                    rate === parseInt(ratingLabel) ? "bg-primary text-white" : "text-primary-foreground"
+                  key={ratingLabel}
+                  type="button"
+                  role="radio"
+                  aria-checked={is_selected}
+                  className={`h-10 rounded-lg border transition ${
+                    is_selected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input bg-white text-foreground hover:border-primary hover:text-primary"
                   }`}
                   onClick={() => handleRatingClick(ratingLabel)}
                 >
                   {ratingLabel}
                 </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
-      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-0 max-w-full w-[343px] mt-8" />
+      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-0 w-full mt-8" />
       <div className="w-full text-foreground mt-8">
         <div className="flex w-full gap-[40px_100px] text-base font-semibold whitespace-nowrap justify-between">
           <div>Freebies</div>
@@ -172,7 +178,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           </div>
         )}
       </div>
-      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px max-w-full w-[343px] mt-8" />
+      <div className="bg-[rgba(17,34,17,0.25)] flex min-h-px w-full mt-8" />
       <div className="w-full text-foreground mt-8">
         <div className="w-full">
           <div className="flex w-full gap-[40px_100px] text-base font-semibold whitespace-nowrap justify-between">

@@ -1,3 +1,4 @@
+import { calculateStayPrice, countNights, formatUsd } from "@/lib/pricing";
 import { API_BASE } from "@/lib/api";
 import React, { useEffect, useState } from "react";
 import Header from "../Header";
@@ -153,7 +154,7 @@ const BookedPage: React.FC = () => {
     <div className="bg-[rgba(250,251,252,1)] flex flex-col overflow-hidden items-stretch">
       <Header />
       <main className="self-center flex w-full max-w-[1232px] flex-col items-stretch mt-12 max-md:max-w-full max-md:mt-10">
-        <div className="flex gap-2 text-sm text-rose-600 font-medium">
+        <div className="flex gap-2 text-sm text-muted-foreground font-medium">
           <Link to={`../search?destination=${selectedHotel?.country}`} className="hover:underline">
             {selectedHotel?.country}
           </Link>
@@ -178,7 +179,7 @@ const BookedPage: React.FC = () => {
       <HotelBookingHeader
         hotelName={selectedHotel?.name}
         location={selectedHotel?.address}
-        price={`$${(selectedHotel?.price ?? 0) + (selectedHotel?.price ?? 0)*0.07 + 5}`}
+        price={formatUsd(calculateStayPrice(selectedHotel?.price ?? 0, countNights(checkInDateParam, checkOutDateParam)).total)}
         locationIcon="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/78984070a83bb4fbb317bf80ce1ffb429d842d16?placeholderIfAbsent=true"
         favoriteIcon="https://cdn.builder.io/api/v1/image/assets/8671db91b3d64fe09e949cebc9364f9c/b184959206a10cdea447f5d0e45e473e424c39bb?placeholderIfAbsent=true"
       />

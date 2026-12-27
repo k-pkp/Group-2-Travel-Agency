@@ -19,10 +19,13 @@ type FieldShellProps = {
   className?: string;
 };
 
-/** Shared frame for one search field: small label on top, icon + value below. */
+/**
+ * Shared frame for one search field: small label on top, icon + value below.
+ * Built from spans so it is valid inside the popover trigger buttons.
+ */
 function FieldShell({ label, icon, children, className }: FieldShellProps) {
   return (
-    <div
+    <span
       className={cn(
         "flex min-h-14 items-center gap-3 rounded-xl border border-input bg-white px-4 py-2 text-left transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 hover:border-slate-400",
         className
@@ -33,7 +36,7 @@ function FieldShell({ label, icon, children, className }: FieldShellProps) {
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         {children}
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -155,7 +158,7 @@ function StaySearchForm({ variant = "hero", className }: StaySearchFormProps) {
 
         <Popover>
           <PopoverTrigger asChild>
-            <button type="button" aria-label={`Check in, ${format(check_in, "EEEE d MMMM")}`}>
+            <button type="button" className="block w-full" aria-label={`Check in, ${format(check_in, "EEEE d MMMM")}`}>
               <FieldShell label="Check in" icon={<CalendarDays className="h-5 w-5" />}>
                 <span className="truncate text-base font-medium text-foreground">{format(check_in, "EEE, d MMM")}</span>
               </FieldShell>
@@ -174,7 +177,7 @@ function StaySearchForm({ variant = "hero", className }: StaySearchFormProps) {
 
         <Popover>
           <PopoverTrigger asChild>
-            <button type="button" aria-label={`Check out, ${format(check_out, "EEEE d MMMM")}`}>
+            <button type="button" className="block w-full" aria-label={`Check out, ${format(check_out, "EEEE d MMMM")}`}>
               <FieldShell label="Check out" icon={<CalendarDays className="h-5 w-5" />}>
                 <span className="truncate text-base font-medium text-foreground">{format(check_out, "EEE, d MMM")}</span>
               </FieldShell>
@@ -193,7 +196,7 @@ function StaySearchForm({ variant = "hero", className }: StaySearchFormProps) {
 
         <Popover>
           <PopoverTrigger asChild>
-            <button type="button" aria-label={`Rooms and guests, ${rooms} rooms, ${guests} guests`}>
+            <button type="button" className="block w-full" aria-label={`Rooms and guests, ${rooms} rooms, ${guests} guests`}>
               <FieldShell label="Rooms & guests" icon={<Users className="h-5 w-5" />}>
                 <span className="truncate text-base font-medium text-foreground">
                   {rooms} {rooms === 1 ? "room" : "rooms"} · {guests} {guests === 1 ? "guest" : "guests"}

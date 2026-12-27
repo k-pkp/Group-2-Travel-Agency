@@ -1,11 +1,10 @@
 import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import Header from "../Header";
-import SearchForm from "./SearchForm";
+import StaySearchForm from "@/components/StaySearchForm";
 import FilterSidebar from "./FilterSidebar";
 import HotelCard from "./HotelCard";
 import Footer from "../Footer";
-import AccommodationTabs from "./AccommodationTabs";
 import { useLocation } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +17,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
+type SortOrder = "recommended" | "price-low" | "price-high" | "rating";
+
+/** Returns a sorted copy of the hotels; "recommended" weighs rating against price. */
+function sort_hotels<T extends { price: number; rating: string }>(hotels: T[], order: SortOrder): T[] {
+  const copy = hotels.slice();
+  const rating_of = (hotel: T) => Number(hotel.rating) || 0;
+  if (order === "price-low") return copy.sort((first, second) => first.price - second.price);
+  if (order === "price-high") return copy.sort((first, second) => second.price - first.price);
+  if (order === "rating") return copy.sort((first, second) => rating_of(second) - rating_of(first));
+  return copy.sort((first, second) => rating_of(second) * 100 - second.price / 10 - (rating_of(first) * 100 - first.price / 10));
+}
 
 interface Hotel {
   id: number;
@@ -89,6 +100,8 @@ const HotelListing: React.FC = () => {
   
   const [priceRange, setPriceRange] = useState([50, 1200]);
   const [filterRate, setFilterRate] = useState(0);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
+  const [isLoading, setIsLoading] = useState(true);
 
   
   const location = useLocation();
@@ -142,6 +155,9 @@ const HotelListing: React.FC = () => {
         setHotels(mappedHotels);
       } catch (error) {
         console.error("Error fetching data:", error);
+        toast.error("Could not load hotels. Please refresh the page.");
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -522,32 +538,37 @@ const HotelListing: React.FC = () => {
       toast.error("Failed to update hotel. Please try again.");
     }
   };
+  const sorted_hotels = sort_hotels(filteredHotels, sortOrder);
+
   return (
     <>
       <Header />
-      <div className="bg-[rgba(250,251,252,1)]">
-        <div className="flex mt-[-30px] w-full flex-col items-center pl-20 max-md:max-w-full max-md:pl-5">
-          <div className="bg-[rgba(250,251,252,1)] self-stretch flex w-full shrink-0 h-[110px]" />
-          <SearchForm />
-          <div className="flex w-full max-w-[1232px] gap-5 flex-wrap justify-between mt-[25px] max-md:max-w-full">
-            <div>
-              <FilterSidebar
-                priceRange={priceRange}
-                onPriceRangeChange={setPriceRange}
-                rate={filterRate}
-                onRateChange={setFilterRate}
-              />
-            </div>
-            <div className="bg-[rgba(17,34,17,0.25)] flex w-px shrink-0 my-[30px]" />
-            <div className="flex flex-col max-md:max-w-full">
-              <AccommodationTabs hotel={filteredHotels.length} />
-              <div className="flex justify-between gap-1 text-sm font-semibold flex-wrap mt-8 max-md:max-w-full">
-                <div className="text-foreground">
-                  Showing {filteredHotels.length} of{" "}
-                  <span className="text-[rgba(255,134,130,1)]">
-                    {filteredHotels.length} places
-                  </span>
-                </div>
+      <div className="min-h-screen bg-background">
+        <div className="border-b border-border bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+            <StaySearchForm variant="compact" className="shadow-none ring-0 p-0" />
+          </div>
+        </div>
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[280px_1fr] lg:px-8">
+          <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5 lg:sticky lg:top-24">
+            <FilterSidebar
+              priceRange={priceRange}
+              onPriceRangeChange={setPriceRange}
+              rate={filterRate}
+              onRateChange={setFilterRate}
+            />
+          </aside>
+          <section aria-label="Search results">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                  {destination ? `Stays in ${destination}` : "All stays"}
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+                  {sorted_hotels.length} {sorted_hotels.length === 1 ? "property" : "properties"} found
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
                 <EditButtonComponent
                   isAdmin={isAdmin}
                   isEditorMode={isEditorMode}
@@ -556,51 +577,59 @@ const HotelListing: React.FC = () => {
                 {isEditorMode && (
                   <Button
                     onClick={() => setShowAddDialog(true)}
-                    className="flex items-center gap-2 bg-primary text-primary-foreground transition duration-500 hover:bg-primary/90 cursor-pointer px-4 py-2 rounded-md"
+                    className="flex items-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     <Plus className="h-4 w-4" />
-                    Add Hotel
+                    Add hotel
                   </Button>
                 )}
-                <div className="fl gap-4 items-center">
-                  
-
-                  <div className="flex gap-1 text-foreground text-right">
-                    <div>
-                      <span className="font-normal">Sort by</span> Recommended
-                    </div>
-                    <img
-                      src="https://cdn.builder.io/api/v1/image/assets/TEMP/f6c30c9671369bc7a4d4d5c10b0e7c0ff63efa0e?placeholderIfAbsent=true"
-                      className="aspect-[1] object-contain w-[18px] shrink-0"
-                      alt="Sort icon"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="text-foreground mt-8 max-md:max-w-full">
-                {filteredHotels
-                  .slice() 
-                  .sort((a, b) => a.price - b.price) 
-                  .map((hotel) => (
-                    <HotelCard
-                      key={hotel.id}
-                      id={hotel.id}
-                      image={hotel.image || "https://placehold.co/300"}
-                      name={hotel.name}
-                      address={hotel.address}
-                      rating={hotel.rating}
-                      reviews={hotel.reviews}
-                      price={hotel.price}
-                      isEditorMode={isEditorMode}
-                      onDelete={() => handleDelete(hotel.id)}
-                      checkInDate={checkIn || ""}
-                      checkOutDate={checkOut || ""}
-                      onEdit={openEditDialog}
-                    />
-                  ))}
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  Sort by
+                  <select
+                    value={sortOrder}
+                    onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+                    className="h-10 rounded-lg border border-input bg-white px-3 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="recommended">Recommended</option>
+                    <option value="price-low">Price: low to high</option>
+                    <option value="price-high">Price: high to low</option>
+                    <option value="rating">Guest rating</option>
+                  </select>
+                </label>
               </div>
             </div>
-          </div>
+
+            <div className="mt-6 flex flex-col gap-5">
+              {isLoading &&
+                [0, 1, 2].map((index) => (
+                  <div key={index} className="h-56 animate-pulse rounded-2xl bg-white ring-1 ring-slate-900/5" aria-hidden="true" />
+                ))}
+              {!isLoading && sorted_hotels.length === 0 && (
+                <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-slate-900/5">
+                  <p className="text-lg font-semibold text-foreground">No stays match your search</p>
+                  <p className="mt-2 text-sm text-muted-foreground">Try another destination, widen the price range or lower the rating filter.</p>
+                </div>
+              )}
+              {!isLoading &&
+                sorted_hotels.map((hotel) => (
+                  <HotelCard
+                    key={hotel.id}
+                    id={hotel.id}
+                    image={hotel.image || "https://placehold.co/600x400?text=Hotel"}
+                    name={hotel.name}
+                    address={hotel.address}
+                    rating={hotel.rating}
+                    reviews={hotel.reviews}
+                    price={hotel.price}
+                    isEditorMode={isEditorMode}
+                    onDelete={() => handleDelete(hotel.id)}
+                    checkInDate={checkIn || ""}
+                    checkOutDate={checkOut || ""}
+                    onEdit={openEditDialog}
+                  />
+                ))}
+            </div>
+          </section>
         </div>
         <Footer />
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>

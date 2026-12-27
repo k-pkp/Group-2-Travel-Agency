@@ -1,184 +1,167 @@
+import { useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Loader2, Mail, LockKeyhole } from "lucide-react";
+import { toast } from "sonner";
+import Cookies from "js-cookie";
 import { API_BASE } from "@/lib/api";
-import { useForm } from "react-hook-form";
-import { Eye, EyeOff } from "lucide-react";
-import { Divider } from "./Divider";
-import { SocialLogin } from "./SocialLogin.tsx";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { InputField } from "../ui/InputField.tsx";
-import { useState, ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import Cookies from 'js-cookie';
+import { DEMO_ACCOUNTS } from "@/lib/demoData";
 
-interface LoginFormData {
-  email: string;
-  password: string;
-  rememberMe: boolean;
+type LoginResponse = {
+  UserID?: number;
+  UserType?: string;
+  Email?: string;
+  error?: string;
+};
+
+/** Saves the logged-in user the same way the rest of the app expects to read it. */
+function store_session(user: LoginResponse): void {
+  const user_id = String(user.UserID);
+  Cookies.set("userId", user_id, { path: "/", sameSite: "strict" });
+  localStorage.setItem("userId", user_id);
+  localStorage.setItem("user", JSON.stringify(user));
 }
 
-export const LoginForm: React.FC = () => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
+/** Email + password form that logs in through POST /login. */
+export function LoginForm() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const return_path = (location.state as { from?: string } | null)?.from || "/";
 
-  const handleLogin = async () => {
+  const [email, set_email] = useState("");
+  const [password, set_password] = useState("");
+  const [show_password, set_show_password] = useState(false);
+  const [is_submitting, set_is_submitting] = useState(false);
+  const [error_message, set_error_message] = useState("");
+
+  /** Sends the credentials, stores the session and returns to the page the user came from. */
+  const log_in = async (login_email: string, login_password: string) => {
+    set_is_submitting(true);
+    set_error_message("");
     try {
       const response = await fetch(`${API_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-        }),
+        body: JSON.stringify({ email: login_email.trim(), password: login_password }),
       });
-  
-      const data = await response.json();
-      console.log("Parsed Data:", data);
-  
-      // Check if the response status is successful AND if the data contains UserID
-      if (response.ok && data && data.UserID) {
-        Cookies.set('userId', data.UserID, { path: '/', secure: true, sameSite: 'strict' });
-        localStorage.setItem('userId', data.UserID);
-        localStorage.setItem("user", JSON.stringify(data));
-        alert("Login successful!");
-        navigate("/");
-      } else {
-        // If the response is not ok OR UserID is missing, treat it as a login failure
-        console.error("Login failed:", data ? data.error : "Login failed");
-        alert(`Login failed: ${data ? data.error || "Invalid credentials" : "Invalid credentials"}`);
-        setFormData((prev) => ({ ...prev, password: "" }));
+      const data: LoginResponse = await response.json();
+      if (!response.ok || !data.UserID) {
+        set_error_message(data.error || "Email or password is incorrect.");
+        set_password("");
+        return;
       }
-    }  catch (error) {
-      console.error("Error during login:", error);
-      let errorMessage = "Login failed due to an unexpected error.";
-      if (error instanceof Error) {
-        errorMessage = `Login failed: ${error.message}`;
-      } else if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string') {
-        errorMessage = `Login failed: ${error.message}`;
-      }
-      alert(errorMessage);
-      setFormData((prev) => ({ ...prev, password: "" }));
+      store_session(data);
+      toast.success("Welcome back!");
+      navigate(return_path, { replace: true });
+    } catch {
+      set_error_message("Could not reach the server. Please try again.");
+    } finally {
+      set_is_submitting(false);
     }
   };
 
-
-  const { handleSubmit } = useForm<LoginFormData>();
-
-  const onSubmit = (data: LoginFormData) => {
-    console.log("Form submitted:", data);
-    handleLogin(); // Call your login function here
+  /** Handles the form submit event. */
+  const handle_submit = (event: FormEvent) => {
+    event.preventDefault();
+    log_in(email, password);
   };
 
-  const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
+  /** Fills the form with a demo account and logs in with it. */
+  const use_demo_account = (demo_email: string, demo_password: string) => {
+    set_email(demo_email);
+    set_password(demo_password);
+    log_in(demo_email, demo_password);
   };
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const input_class =
+    "h-12 w-full rounded-xl border border-input bg-white pl-11 pr-4 text-base text-foreground outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full">
-      {" "}
-      {/* Use handleSubmit from react-hook-form */}
-      <div className="w-full font-normal">
-        <h1 className="text-black text-[40px]">Login</h1>
-        <p className="text-foreground text-base opacity-75 mt-4">
-          Login to access your Travelokè account
-        </p>
-      </div>
-      <div className="w-full mt-12">
-        <InputField
-          label="Email"
-          name="email"
-          value={formData.email}
-          onChange={handleInputChange}
-          pattern="^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$"
-          maxLength={50}
-          placeholder="Enter your email"
-          required
-        />
-        <div className="mt-6">
-          <InputField
-            label="Password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            value={formData.password}
-            onChange={(event) =>
-              setFormData({ ...formData, password: event.target.value })
-            }
-            placeholder="Enter your password"
-            icon={
-              <button
-                type="button"
-                onClick={togglePasswordVisibility}
-                className="p-1 hover:bg-gray-100 rounded-full"
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            }
-            required
-            minLength={8}
-            maxLength={30}
-            pattern="^(?=.*[A-Za-z])(?=.*\d).{8,}$"
-          />
-        </div>
+    <form onSubmit={handle_submit} className="w-full" noValidate>
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">Welcome back</h1>
+      <p className="mt-2 text-muted-foreground">Log in to manage your trips and saved cards.</p>
 
-        <div className="flex items-center justify-between text-sm font-medium mt-6">
-          <div className="flex items-center gap-2 text-foreground">
-            <Checkbox id="remember" />
-            <label htmlFor="remember" className="cursor-pointer">
-              Remember me
-            </label>
+      <div className="mt-8 space-y-5">
+        <div>
+          <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-foreground">
+            Email
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => set_email(event.target.value)}
+              placeholder="you@example.com"
+              required
+              className={input_class}
+            />
           </div>
-          <button type="button" className="text-rose-600">
-            Forgot Password
-          </button>
         </div>
 
-        <div className="flex w-full flex-col items-stretch text-sm mt-10">
-          <Button
-            type="submit"
-            className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-6"
-          >
-            Login
-          </Button>
-
-          <p className="text-foreground text-center font-medium mt-4">
-            Don't have an account?{" "}
+        <div>
+          <label htmlFor="login-password" className="mb-1.5 block text-sm font-medium text-foreground">
+            Password
+          </label>
+          <div className="relative">
+            <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              id="login-password"
+              type={show_password ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => set_password(event.target.value)}
+              placeholder="Your password"
+              required
+              className={`${input_class} pr-12`}
+              aria-describedby={error_message ? "login-error" : undefined}
+            />
             <button
               type="button"
-              className="font-semibold text-rose-600 hover:underline"
+              onClick={() => set_show_password(!show_password)}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-foreground"
+              aria-label={show_password ? "Hide password" : "Show password"}
             >
-              Sign up
+              {show_password ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
+          </div>
+        </div>
+
+        {error_message && (
+          <p id="login-error" role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">
+            {error_message}
           </p>
-        </div>
+        )}
 
-        <div className="mt-10">
-          <Divider text="Or login with" />
-        </div>
+        <button
+          type="submit"
+          disabled={is_submitting || !email || !password}
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {is_submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {is_submitting ? "Logging in…" : "Log in"}
+        </button>
+      </div>
 
-        <div className="mt-10">
-          <SocialLogin
-            icons={[
-              "https://cdn.builder.io/api/v1/image/assets/TEMP/73c5d9b7f8e29d0f044644c6b6261f6ab881ec29?placeholderIfAbsent=true",
-              "https://cdn.builder.io/api/v1/image/assets/TEMP/74899ea30cfb27d8438f5598ed43b8dc16575bc4?placeholderIfAbsent=true",
-              "https://cdn.builder.io/api/v1/image/assets/TEMP/e1b03f5895357a75f6203a74d90d979541aca059?placeholderIfAbsent=true",
-            ]}
-          />
+      <div className="mt-8 rounded-2xl border border-dashed border-primary/40 bg-secondary/60 p-4">
+        <p className="text-sm font-semibold text-foreground">Try a demo account</p>
+        <p className="mt-1 text-xs text-muted-foreground">No sign-up needed. Admin can add, edit and delete hotels.</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {DEMO_ACCOUNTS.map((account) => (
+            <button
+              key={account.email}
+              type="button"
+              disabled={is_submitting}
+              onClick={() => use_demo_account(account.email, account.password)}
+              className="rounded-lg border border-input bg-white px-3 py-2 text-left transition hover:border-primary disabled:opacity-60"
+            >
+              <span className="block text-sm font-semibold text-foreground">{account.label}</span>
+              <span className="block truncate text-xs text-muted-foreground">{account.email}</span>
+            </button>
+          ))}
         </div>
       </div>
     </form>
   );
-};
-
-export default LoginForm;
+}
